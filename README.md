@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is built, and one end-to-end run was verified with the local database and live Telegram; **it has not yet been run against the hosted database or the live site**. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -209,7 +209,27 @@ Phase 4, run on 2026-12-03 against the **local** Supabase stack. **In these auto
 
 Manual end-to-end test with live Telegram, 2026-12-03: one viewing request with made-up details, submitted through the form and saved to the **local** database. The confirmation screen, database record and received Telegram message carried the same reference; the delivery log showed `sent` after 1 attempt; the message held no name or phone number.
 
-The hosted project was last verified in Phase 3 (read-only: 9 health checks, 35 data tests, 48 browser tests).
+### Production verification, 2026-12-03
+
+Live site (<https://urbannest-five.vercel.app>), hosted Supabase project and live Telegram, using made-up details.
+
+| Check | Result |
+| --- | --- |
+| Migration `20261204090000_enquiries.sql` applied; daily purge job active | Pass |
+| `npm run db:verify`, including enquiry functions closed to anonymous callers | 11 of 11 pass |
+| Property enquiry without an access code | Demo screen; nothing stored |
+| Wrong access code | Refused; nothing stored; attempt counted by the rate limiter |
+| Retry endpoint with no secret configured | 404 |
+| Viewing request with the access code: `UNE-4AC3B5FAF1` | Same reference on the confirmation screen, in the database and in the Telegram alert |
+| That record | Lead `new`, viewing `pending`, delivery `sent` after 1 attempt; alert held no name or phone number |
+
+An earlier authorised viewing request, `UNE-DCFBB5BF13`, was matched between the database and Telegram.
+
+Not exercised in production: authorised property and consultation enquiries, a failed delivery and retry, and exhausting the submission limit. These are covered by local tests.
+
+### Earlier hosted checks
+
+The hosted project was also verified in Phase 3 (read-only: 9 health checks, 35 data tests, 48 browser tests).
 
 ## Screenshots
 
@@ -228,7 +248,7 @@ The hosted project was last verified in Phase 3 (read-only: 9 health checks, 35 
 | 1 | Brand, design system and landing page | Done |
 | 2 | Property search, detail pages and favorites | Done |
 | 3 | Supabase and PostgreSQL: listings and security | Done |
-| 4 | Lead capture and Telegram notifications | Verified locally; hosted setup pending |
+| 4 | Lead capture and Telegram notifications | Done |
 | 5 | Administration dashboard | Planned |
 | 6 | SEO and audits (Vercel deployment is already live) | Planned |
 | Later | Gemini API: AI assistance | Optional |
@@ -259,7 +279,7 @@ Deployed on Vercel from `main`. It needs `SUPABASE_URL` and `SUPABASE_PUBLISHABL
 
 ## Known limitations
 
-- The Phase 4 migration and enquiry flow are not yet verified on the hosted database or the live site.
+- In production only the viewing request has been run with an access code; see the production verification above.
 - No dashboard: stored enquiries are read in the Supabase table editor.
 - Phone numbers are checked for format only, not verified.
 - Failed alerts are retried only when the retry endpoint is called. If the server stops between sending and recording, a retry can send a duplicate.
