@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Check, ChevronRight } from "lucide-react";
 import { EnquiryDialog } from "@/components/detail/EnquiryDialog";
 import { Gallery } from "@/components/detail/Gallery";
@@ -9,15 +10,18 @@ import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { availabilityLabel, formatDate, formatPrice } from "@/lib/format";
-import { getAllSlugs, getPropertyBySlug, getRelatedProperties } from "@/lib/properties/repository";
+import { getPropertyBySlug, getRelatedProperties } from "@/lib/properties/repository";
 import { propertiesHref } from "@/lib/search";
 
-export async function generateStaticParams() {
-  return (await getAllSlugs()).map((slug) => ({ slug }));
+/** Only well-formed slugs reach the database. Null means "no such listing"; failures throw. */
+async function findProperty(params: PageProps<"/properties/[slug]">["params"]) {
+  await connection();
+  const { slug } = await params;
+  return slug.length <= 120 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ? getPropertyBySlug(slug) : null;
 }
 
 export async function generateMetadata({ params }: PageProps<"/properties/[slug]">): Promise<Metadata> {
-  const property = await getPropertyBySlug((await params).slug);
+  const property = await findProperty(params);
   if (!property) return { title: "Home not found" };
   return { title: `${property.title}, ${property.location}`, description: property.description[0] };
 }
@@ -38,10 +42,10 @@ function List({ title, items }: { title: string; items: string[] }) {
 }
 
 export default async function PropertyPage({ params }: PageProps<"/properties/[slug]">) {
-  const property = await getPropertyBySlug((await params).slug);
+  const property = await findProperty(params);
   if (!property) notFound();
 
-  const related = await getRelatedProperties(property);
+  const related = await getRelatedProperties(property.id);
   const price = formatPrice(property.price, property.status);
   const unavailable = property.availability === "unavailable";
   const subject = `${property.title} (${property.id})`;

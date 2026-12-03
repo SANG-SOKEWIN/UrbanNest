@@ -2,6 +2,7 @@ import { ArrowUpRight, Bath, BedDouble, Maximize } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
+import { OpeningHint } from "@/components/property/OpeningHint";
 import { availabilityLabel, formatPrice } from "@/lib/format";
 import type { PropertySummary } from "@/types/property";
 
@@ -46,6 +47,7 @@ export function PropertyCard({ property: p, as: Heading = "h3" }: Props) {
           <span className="underline decoration-1 underline-offset-8 group-hover:decoration-2">View home</span>
           <span className="sr-only">: {p.title}</span>
           <ArrowUpRight aria-hidden size={18} className="transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1" />
+          <OpeningHint />
         </Link>
       </div>
     </article>

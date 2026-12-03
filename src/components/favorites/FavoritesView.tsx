@@ -1,18 +1,49 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useFavorites } from "@/components/favorites/useFavorites";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { LoadError } from "@/components/ui/LoadError";
+import { loadSavedHomes } from "@/lib/properties/actions";
 import type { PropertySummary } from "@/types/property";
 
-export function FavoritesView({ properties }: { properties: PropertySummary[] }) {
+interface Loaded {
+  /** Every id the server has answered for, found or not. */
+  asked: Set<string>;
+  homes: PropertySummary[];
+}
+
+export function FavoritesView() {
   const { ids, ready, remove } = useFavorites();
+  const [loaded, setLoaded] = useState<Loaded>({ asked: new Set(), homes: [] });
+  const [failed, setFailed] = useState(false);
+  // Removing a home needs no request; only ids not yet looked up do.
+  const unknown = ids.some((id) => !loaded.asked.has(id));
 
-  if (!ready) return <p role="status" className="py-20 text-center text-stone">Loading your saved homes…</p>;
+  useEffect(() => {
+    if (!unknown || failed) return;
+    let current = true;
+    loadSavedHomes(ids)
+      .then((result) => {
+        if (!current) return;
+        if (result.ok) setLoaded({ asked: new Set(ids), homes: result.homes });
+        else setFailed(true);
+      })
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [ids, unknown, failed]);
 
-  const saved = ids.flatMap((id) => properties.find((p) => p.id === id) ?? []);
-  const missing = ids.filter((id) => !properties.some((p) => p.id === id));
+  if (failed) {
+    return <LoadError title="We can’t load your saved homes right now." onRetry={() => setFailed(false)} />;
+  }
+  if (!ready || unknown) return <p role="status" className="py-20 text-center text-stone">Loading your saved homes…</p>;
+
+  const saved = ids.flatMap((id) => loaded.homes.find((p) => p.id === id) ?? []);
+  const missing = ids.filter((id) => !loaded.homes.some((p) => p.id === id));
 
   return (
     <>
