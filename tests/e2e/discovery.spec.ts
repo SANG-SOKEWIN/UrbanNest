@@ -128,7 +128,7 @@ test("heart on a card saves without leaving the page", async ({ page }) => {
   await expect(page).toHaveURL("/properties");
 });
 
-test("detail page: gallery, share and honest enquiry dialogs", async ({ page, context }) => {
+test("detail page: gallery, share and enquiry dialogs", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
   await page.goto("/properties/frangipani-villa");
@@ -150,8 +150,7 @@ test("detail page: gallery, share and honest enquiry dialogs", async ({ page, co
   for (const name of ["Request a viewing", "Contact an agent"]) {
     await page.getByRole("button", { name }).click();
     const dialog = page.getByRole("dialog", { name });
-    await expect(dialog.getByText("Online submissions are not live yet.")).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Sending not yet available" })).toBeDisabled();
+    await expect(dialog.getByText("Portfolio demonstration.")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   }
@@ -194,9 +193,9 @@ test("a typed price is applied without pressing Enter", async ({ page }) => {
   await expect(count(page)).toHaveText("3 homes found");
 });
 
-test("homepage consultation button opens a dialog that cannot send", async ({ page }) => {
+test("homepage consultation button opens the enquiry form", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Request a consultation" }).click();
   const dialog = page.getByRole("dialog", { name: "Request a consultation" });
-  await expect(dialog.getByRole("button", { name: "Sending not yet available" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Send enquiry" })).toBeEnabled();
 });

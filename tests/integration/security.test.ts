@@ -18,6 +18,10 @@ const draft = {
 const userIds: string[] = [];
 let amenityId = 0;
 let leadId = "";
+const person = () => ({
+  full_name: "RLS Test Person", phone: "+85512345678", preferred_contact: "phone", kind: "consultation" as const,
+  submission_key: randomUUID(), consented_at: new Date().toISOString(),
+});
 
 async function signedIn(role?: "admin") {
   const email = `rls-${randomUUID()}@urbannest.example`;
@@ -41,7 +45,7 @@ beforeAll(async () => {
   ok(await service.from("property_images").upsert({ property_id: draft.id, position: 0, path: "/draft.jpg", alt: "Draft" }, { onConflict: "property_id,position" }));
   amenityId = ok(await service.from("amenities").insert({ name: "RLS secret amenity" }).select("id").single())!.id;
   ok(await service.from("property_amenities").insert({ property_id: draft.id, amenity_id: amenityId }));
-  leadId = ok(await service.from("leads").insert({ full_name: "Test Person", email: "person@urbannest.example" }).select("id").single())!.id;
+  leadId = ok(await service.from("leads").insert(person()).select("id").single())!.id;
 });
 
 afterAll(async () => {
@@ -79,7 +83,7 @@ describe("anonymous visitors", () => {
   });
 
   it("cannot submit leads yet", async () => {
-    expect((await anon.from("leads").insert({ full_name: "A", email: "a@urbannest.example" })).error?.code).toBe(DENIED);
+    expect((await anon.from("leads").insert(person())).error?.code).toBe(DENIED);
   });
 });
 
@@ -100,7 +104,7 @@ describe("administrators", () => {
     expect((await admin.from("leads").select("id").eq("id", leadId)).data).toHaveLength(1);
     expect((await admin.from("properties").select("id").eq("id", draft.id)).data).toHaveLength(1);
     expect((await admin.from("properties").update({ title: "Reviewed draft" }).eq("id", draft.id).select()).data).toHaveLength(1);
-    expect((await admin.from("notification_logs").insert({ channel: "email", lead_id: leadId })).error?.code).toBe(DENIED);
+    expect((await admin.from("notification_logs").insert({ channel: "email", lead_id: leadId, notification_type: "new_consultation" })).error?.code).toBe(DENIED);
   });
 });
 

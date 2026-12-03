@@ -41,6 +41,7 @@ export function Footer() {
           <li className="flex min-h-11 items-center break-all text-ivory/80">{site.email} (fictional)</li>
           <li className="flex min-h-11 items-center text-ivory/80">Phnom Penh, Cambodia</li>
           <li><Link href="/credits" className={linkClass}>Image credits</Link></li>
+          <li><Link href="/privacy" className={linkClass}>Privacy notice</Link></li>
         </Column>
       </div>
       <div className="border-t border-ivory/20">

@@ -17,7 +17,9 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:types": "supabase gen types typescript --local --schema public > src/types/database.ts",
     "test:db": "vitest run --project db",
-    "db:verify": "tsx scripts/verify.ts"
+    "db:verify": "tsx scripts/verify.ts",
+    "telegram:chat-id": "tsx scripts/telegram.ts chat-id",
+    "telegram:test": "tsx scripts/telegram.ts test"
   },
   "engines": {
     "node": ">=20.9"

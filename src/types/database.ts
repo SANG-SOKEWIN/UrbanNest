@@ -35,14 +35,14 @@ export type Database = {
                   ]
                 },"leads": {
                   Row: {
-                    "assigned_agent_id": string | null,"created_at": string,"email": string,"full_name": string,"id": string,"message": string | null,"phone": string | null,"property_id": string | null,"source": string,"status": Database["public"]['Enums']["lead_status"],"updated_at": string
+                    "assigned_agent_id": string | null,"consented_at": string,"created_at": string,"email": string | null,"full_name": string,"id": string,"kind": Database["public"]['Enums']["lead_kind"],"message": string | null,"phone": string,"preferred_contact": string,"property_id": string | null,"reference": string,"source": string,"status": Database["public"]['Enums']["lead_status"],"submission_key": string,"topic": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_agent_id"?: string | null,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"message"?: string | null,"phone"?: string | null,"property_id"?: string | null,"source"?: string,"status"?: Database["public"]['Enums']["lead_status"],"updated_at"?: string
+                    "assigned_agent_id"?: string | null,"consented_at": string,"created_at"?: string,"email"?: string | null,"full_name": string,"id"?: string,"kind": Database["public"]['Enums']["lead_kind"],"message"?: string | null,"phone": string,"preferred_contact": string,"property_id"?: string | null,"reference"?: string,"source"?: string,"status"?: Database["public"]['Enums']["lead_status"],"submission_key": string,"topic"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_agent_id"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"message"?: string | null,"phone"?: string | null,"property_id"?: string | null,"source"?: string,"status"?: Database["public"]['Enums']["lead_status"],"updated_at"?: string
+                    "assigned_agent_id"?: string | null,"consented_at"?: string,"created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["lead_kind"],"message"?: string | null,"phone"?: string,"preferred_contact"?: string,"property_id"?: string | null,"reference"?: string,"source"?: string,"status"?: Database["public"]['Enums']["lead_status"],"submission_key"?: string,"topic"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -61,14 +61,14 @@ isOneToOne: false
                   ]
                 },"notification_logs": {
                   Row: {
-                    "attempted_at": string | null,"channel": string,"created_at": string,"error": string | null,"id": string,"lead_id": string | null,"payload": NonNullable<Json>,"status": Database["public"]['Enums']["notification_status"],"updated_at": string,"viewing_request_id": string | null
+                    "attempt_count": number,"attempted_at": string | null,"channel": string,"claimed_at": string | null,"created_at": string,"error": string | null,"id": string,"lead_id": string | null,"notification_type": string,"payload": NonNullable<Json>,"status": Database["public"]['Enums']["notification_status"],"updated_at": string,"viewing_request_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempted_at"?: string | null,"channel": string,"created_at"?: string,"error"?: string | null,"id"?: string,"lead_id"?: string | null,"payload"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["notification_status"],"updated_at"?: string,"viewing_request_id"?: string | null
+                    "attempt_count"?: number,"attempted_at"?: string | null,"channel": string,"claimed_at"?: string | null,"created_at"?: string,"error"?: string | null,"id"?: string,"lead_id"?: string | null,"notification_type": string,"payload"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["notification_status"],"updated_at"?: string,"viewing_request_id"?: string | null
                   }
                   Update: {
-                    "attempted_at"?: string | null,"channel"?: string,"created_at"?: string,"error"?: string | null,"id"?: string,"lead_id"?: string | null,"payload"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["notification_status"],"updated_at"?: string,"viewing_request_id"?: string | null
+                    "attempt_count"?: number,"attempted_at"?: string | null,"channel"?: string,"claimed_at"?: string | null,"created_at"?: string,"error"?: string | null,"id"?: string,"lead_id"?: string | null,"notification_type"?: string,"payload"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["notification_status"],"updated_at"?: string,"viewing_request_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -151,22 +151,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"viewing_requests": {
+                },"rate_limits": {
                   Row: {
-                    "created_at": string,"id": string,"lead_id": string,"notes": string | null,"preferred_date": string | null,"property_id": string,"status": Database["public"]['Enums']["viewing_status"],"updated_at": string
+                    "bucket": string,"hits": number,"window_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"lead_id": string,"notes"?: string | null,"preferred_date"?: string | null,"property_id": string,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
+                    "bucket": string,"hits"?: number,"window_start": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"lead_id"?: string,"notes"?: string | null,"preferred_date"?: string | null,"property_id"?: string,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
+                    "bucket"?: string,"hits"?: number,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"viewing_requests": {
+                  Row: {
+                    "created_at": string,"id": string,"lead_id": string,"notes": string | null,"preferred_date": string,"preferred_time": string,"property_id": string,"status": Database["public"]['Enums']["viewing_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"lead_id": string,"notes"?: string | null,"preferred_date": string,"preferred_time": string,"property_id": string,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"lead_id"?: string,"notes"?: string | null,"preferred_date"?: string,"preferred_time"?: string,"property_id"?: string,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "viewing_requests_lead_id_fkey"
       columns: ["lead_id"]
-isOneToOne: false
+isOneToOne: true
       referencedRelation: "leads"
       referencedColumns: ["id"]
     },{
@@ -183,8 +197,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_admin":
+            "claim_notification":
+{ Args: { "p_id": string,"p_max_attempts"?: number }; Returns: {
+              "kind": Database["public"]['Enums']["lead_kind"],"preferred_date": string,"preferred_time": string,"property_title": string,"reference": string,"status": string,"submitted_at": string
+            }[]
+                           },
+"hit_rate_limit":
+{ Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"new_lead_reference":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"purge_expired_enquiries":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "related_properties":
 { Args: { "max_results"?: number,"property_id": string }; Returns: {
@@ -217,10 +245,15 @@ isOneToOne: false
         to: "properties"
         isOneToOne: false
         isSetofReturn: true
-      } }
+      } },
+"submit_enquiry":
+{ Args: { "p_email"?: string,"p_full_name": string,"p_kind": Database["public"]['Enums']["lead_kind"],"p_message"?: string,"p_phone": string,"p_preferred_contact": string,"p_preferred_date"?: string,"p_preferred_time"?: string,"p_property_id"?: string,"p_submission_key": string,"p_topic"?: string }; Returns: {
+              "duplicate": boolean,"notification_id": string,"reference": string
+            }[]
+                           }
           }
           Enums: {
-            "availability_status": "available"|"under_offer"|"unavailable","lead_status": "new"|"contacted"|"qualified"|"closed","listing_purpose": "sale"|"rent","notification_status": "pending"|"sent"|"failed","property_type": "Villa"|"Apartment"|"Townhouse"|"House","publication_status": "draft"|"published"|"archived","viewing_status": "requested"|"confirmed"|"completed"|"cancelled"
+            "availability_status": "available"|"under_offer"|"unavailable","lead_kind": "property"|"consultation"|"viewing","lead_status": "new"|"contacted"|"qualified"|"closed","listing_purpose": "sale"|"rent","notification_status": "pending"|"sent"|"failed","property_type": "Villa"|"Apartment"|"Townhouse"|"House","publication_status": "draft"|"published"|"archived","viewing_status": "pending"|"confirmed"|"completed"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -336,7 +369,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "availability_status": ["available", "under_offer", "unavailable"],"lead_status": ["new", "contacted", "qualified", "closed"],"listing_purpose": ["sale", "rent"],"notification_status": ["pending", "sent", "failed"],"property_type": ["Villa", "Apartment", "Townhouse", "House"],"publication_status": ["draft", "published", "archived"],"viewing_status": ["requested", "confirmed", "completed", "cancelled"]
+            "availability_status": ["available", "under_offer", "unavailable"],"lead_kind": ["property", "consultation", "viewing"],"lead_status": ["new", "contacted", "qualified", "closed"],"listing_purpose": ["sale", "rent"],"notification_status": ["pending", "sent", "failed"],"property_type": ["Villa", "Apartment", "Townhouse", "House"],"publication_status": ["draft", "published", "archived"],"viewing_status": ["pending", "confirmed", "completed", "cancelled"]
           }
         }
 } as const

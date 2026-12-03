@@ -1,12 +1,12 @@
 # UrbanNest Cambodia
 
-A fictional real estate discovery and sales automation platform for Cambodia, built as a portfolio project with AI-assisted development. Property discovery works today; sales automation is on the roadmap.
+A fictional real estate discovery and sales automation platform for Cambodia, built as a portfolio project with AI-assisted development. It covers property discovery, enquiry capture and Telegram alerts.
 
 > UrbanNest is not a real company. Listings, prices and contact details are invented.
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is built, and one end-to-end run was verified with the local database and live Telegram; **it has not yet been run against the hosted database or the live site**. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -21,7 +21,9 @@ Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. P
 - Every search is stored in the URL, so it can be bookmarked, shared and refreshed
 - Detail pages with photo gallery, specifications, amenities, sharing and related homes
 - Favorites saved in the browser, with a count in the navigation
-- Viewing, agent and consultation forms that state plainly that sending is not live yet
+- Viewing, agent and consultation forms with inline validation and a confirmation screen
+- Demo mode for public visitors (nothing stored); authorised testers can save real records
+- Telegram alerts without contact details, with delivery logs and retry
 - Designed 404 pages, loading and error states
 
 ## Routes
@@ -32,6 +34,8 @@ Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. P
 | `/properties` | Search, filters, sorting | Server, per request |
 | `/properties/[slug]` | Property detail; unknown slugs return 404 | Server, per request |
 | `/favorites` | Saved homes | Static shell, filled in the browser |
+| `/privacy` | Demonstration privacy notice | Static |
+| `/api/notifications/retry` | Protected `POST`: retry unsent alerts | Server, per request |
 | `/credits` | Image attribution | Static |
 
 ### Search parameters
@@ -39,6 +43,66 @@ Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. P
 `q`, `status` (`sale`, `rent`), `location` (for example `phnom-penh`), `type`, `min`, `max`, `beds`, `baths`, `sort` (`price-asc`, `price-desc`, `newest`) and `page`. Invalid values are ignored.
 
 Sale prices and monthly rents are never compared. `min` and `max` apply only with a `status`. Price sorting without a status lists sales first, then rentals, each ordered by price.
+
+## Enquiry workflow
+
+```mermaid
+flowchart TD
+    A[Form] --> B{Server validation}
+    B -- invalid --> E[Inline errors]
+    B -- valid, no tester code --> D[Demo screen: nothing stored]
+    B -- valid tester code --> R{Rate limit}
+    R -- exceeded --> L[Try later]
+    R -- ok --> T[(One transaction:<br/>lead, viewing request,<br/>pending notification)]
+    T -- fails --> F[Error: nothing saved]
+    T --> S[Claim notification and send to Telegram, 5s timeout]
+    S -- ok --> OK[Log: sent]
+    S -- error --> NO[Log: failed, kept for retry]
+    OK --> C[Confirmation with reference]
+    NO --> C
+```
+
+| File | Role |
+| --- | --- |
+| `src/lib/enquiries/validation.ts` | Rules shared by browser and server |
+| `src/lib/enquiries/actions.ts` | Server Action the forms call |
+| `src/lib/enquiries/service.ts` | Demo or save, rate limits, duplicate handling |
+| `src/lib/enquiries/telegram.ts` | Message format and delivery |
+| `src/lib/enquiries/notifications.ts` | Claim, send, record, retry |
+| `src/app/api/notifications/retry/route.ts` | Protected retry endpoint |
+| `src/components/enquiry/` | Form, fields and confirmation |
+
+- **Duplicates:** each filled-in form carries one key. Repeats return the first record and send no second alert.
+- **Delivery:** the database is the source of truth. Alerts are sent during the request, with no background process. Failed or unsent ones wait for a retry, up to 5 attempts.
+- **Retry:** `curl -X POST -H "Authorization: Bearer $NOTIFICATION_RETRY_SECRET" https://<site>/api/notifications/retry`. Nothing calls it automatically.
+
+### Security and privacy
+
+- Visitors cannot read or change any enquiry. The write functions are executable only with the secret key, on the server.
+- Public submissions are a demonstration: without `ENQUIRY_ACCESS_CODE`, nothing is stored.
+- Stored: name, phone, optional email and message, preferences and consent time. Alerts omit name, phone, email and message.
+- Hidden spam trap; 5 submissions per visitor per 10 minutes, 60 in total per hour, and 5 wrong codes per 15 minutes. Network addresses are stored only as keyed hashes.
+- Enquiries are deleted after 30 days by a daily database job (`pg_cron`).
+- Submitted values are never written to server logs.
+
+### Telegram setup
+
+1. In Telegram, message **@BotFather**, send `/newbot`, and create a bot used only for UrbanNest.
+2. Put its token in `.env.local` as `TELEGRAM_BOT_TOKEN`.
+3. Open your new bot, press **Start** and send any message.
+4. Run `npm run telegram:chat-id` and copy the line it prints into `.env.local`.
+5. Set `TELEGRAM_NOTIFICATIONS_ENABLED=true`, then `npm run telegram:test` (sends a real message).
+
+### Deploying Phase 4
+
+Demo mode needs no new settings or database changes: merging deploys it with the existing two variables.
+
+To allow tester submissions on the live site:
+
+1. Apply the migration to the hosted database: `npx supabase db push --remote --dry-run`, then without `--dry-run`.
+2. Run `npm run db:verify`.
+3. In Vercel (Production, type Secret) add `SUPABASE_SECRET_KEY`, `ENQUIRY_ACCESS_CODE`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and `TELEGRAM_NOTIFICATIONS_ENABLED=true`. Optionally `NOTIFICATION_RETRY_SECRET`.
+4. Redeploy, and submit one test with made-up details.
 
 ## Data architecture
 
@@ -86,7 +150,11 @@ For a hosted project, follow [docs/database.md](docs/database.md#hosted-supabase
 | --- | --- | --- |
 | `SUPABASE_URL` | Website, scripts, tests | No |
 | `SUPABASE_PUBLISHABLE_KEY` | Website, `db:verify`, tests | Limited by Row Level Security |
-| `SUPABASE_SECRET_KEY` | Seed script and database tests only | **Yes**: bypasses all policies |
+| `SUPABASE_SECRET_KEY` | Seed script, database tests, and the server when storing tester enquiries | **Yes**: bypasses all policies |
+| `ENQUIRY_ACCESS_CODE` | Server; at least 12 characters. Empty means demo only | **Yes** |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Server | **Yes** (token) |
+| `TELEGRAM_NOTIFICATIONS_ENABLED` | Server; `true` to send | No |
+| `NOTIFICATION_RETRY_SECRET` | Retry endpoint; at least 32 characters | **Yes** |
 
 `.env.local` is ignored by Git.
 
@@ -100,6 +168,7 @@ For a hosted project, follow [docs/database.md](docs/database.md#hosted-supabase
 | `npm run check` | All of the above |
 | `npm run build` / `npm start` | Build and serve |
 | `npm run db:seed` / `db:verify` | Load the listings / read-only health check |
+| `npm run telegram:chat-id` / `telegram:test` | Find your chat id / send one real test message |
 
 The first build downloads the fonts from Google Fonts, so it needs a network connection.
 
@@ -112,6 +181,7 @@ src/
   components/
     detail/           Gallery, share button, enquiry dialog
     discovery/        Search toolbar and filters
+    enquiry/          Enquiry form, fields and confirmation
     favorites/        Store hook, heart button, saved list
     layout/           Header, mobile menu, footer
     property/         Property card, homepage search panel
@@ -119,7 +189,7 @@ src/
     ui/               Button, dialog, select, section heading, wordmark
   data/               Page content and image credits
   hooks/              Active-section tracking
-  lib/                Repository, search, favorites, formatting
+  lib/                Repository, enquiries, search, favorites, formatting
   types/              Domain and database types
 scripts/              Seed, verify and seed data
 supabase/             Local stack config and SQL migrations
@@ -128,28 +198,18 @@ tests/                unit/, integration/ and e2e/
 
 ## Test results
 
-Run on 2026-12-03 against the **local** Supabase stack:
+Phase 4, run on 2026-12-03 against the **local** Supabase stack. **In these automated tests Telegram is always a stand-in or a mocked response.**
 
-| Check | Database used | Result |
+| Check | Uses | Result |
 | --- | --- | --- |
-| ESLint and type check | None | Pass |
-| Unit tests | None; failure cases point a real client at a closed port | 17 passed |
-| Integration tests: retrieval, seed, search, paging, related, security, constraints | Real local Supabase | 49 passed |
-| Browser tests: discovery and dropdowns | Real local Supabase | 48 passed |
-| Browser tests: outage and recovery | Real local Supabase behind a proxy that simulates the outage | 2 passed |
-| Production build | None needed | Pass |
+| ESLint, type check, production build | None | Pass |
+| Unit: search, favorites, validation, Telegram format and failures | Mocked `fetch` | 46 passed |
+| Database: Phase 3 tests plus submission, duplicates, rate limits, retry, access control | Real local Supabase, stand-in Telegram | 72 passed |
+| Browser: discovery, dropdowns, forms, confirmation, outage | Real local Supabase, stand-in Telegram | 74 passed |
 
-No test replaces the database with a mock.
+Manual end-to-end test with live Telegram, 2026-12-03: one viewing request with made-up details, submitted through the form and saved to the **local** database. The confirmation screen, database record and received Telegram message carried the same reference; the delivery log showed `sent` after 1 attempt; the message held no name or phone number.
 
-Run on 2026-12-03 against the **hosted** Supabase project, read-only:
-
-| Check | Result |
-| --- | --- |
-| `npm run db:verify`: listings readable, private tables and listing writes denied to anonymous visitors | 9 of 9 pass |
-| Retrieval, search, sorting, paging and related-listing integration tests | 35 passed |
-| Browser tests: discovery and dropdowns | 48 passed, 2 outage tests skipped |
-
-The seed, write-security, constraint and outage tests have run only locally, because they write data or need a local proxy.
+The hosted project was last verified in Phase 3 (read-only: 9 health checks, 35 data tests, 48 browser tests).
 
 ## Screenshots
 
@@ -168,9 +228,10 @@ The seed, write-security, constraint and outage tests have run only locally, bec
 | 1 | Brand, design system and landing page | Done |
 | 2 | Property search, detail pages and favorites | Done |
 | 3 | Supabase and PostgreSQL: listings and security | Done |
-| 4 | Lead capture and Telegram notifications | Planned |
-| 5 | Gemini API: AI assistance | Optional |
-| 6 | Vercel deployment, SEO and audits | Planned |
+| 4 | Lead capture and Telegram notifications | Verified locally; hosted setup pending |
+| 5 | Administration dashboard | Planned |
+| 6 | SEO and audits (Vercel deployment is already live) | Planned |
+| Later | Gemini API: AI assistance | Optional |
 
 Details are in [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
@@ -192,13 +253,18 @@ Architecture and interior photos come from Unsplash (Unsplash License). Location
 
 Live demo: <https://urbannest-five.vercel.app>
 
-Deployed on Vercel from `main`. It needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for the Production environment, pointing at a Supabase project with the migrations and seed applied. Do not add the secret key.
+Deployed on Vercel from `main`. It needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for the Production environment, pointing at a Supabase project with the migrations and seed applied. Demo mode needs nothing more; see [Deploying Phase 4](#deploying-phase-4) before adding the secret key.
 
 `vercel.json` runs server functions in Tokyo (`hnd1`), next to the database. Change it if the database is in another region.
 
 ## Known limitations
 
-- Enquiry forms cannot send; no lead is captured.
+- The Phase 4 migration and enquiry flow are not yet verified on the hosted database or the live site.
+- No dashboard: stored enquiries are read in the Supabase table editor.
+- Phone numbers are checked for format only, not verified.
+- Failed alerts are retried only when the retry endpoint is called. If the server stops between sending and recording, a retry can send a duplicate.
+- Demo submissions are not rate limited; they read one listing and store nothing.
+- Rate limits identify visitors by the address header Vercel provides; other hosts may need a different source.
 - Favorites live in one browser and do not sync between devices.
 - Free Supabase projects can be paused after a period of inactivity; the site then shows its error state until the project is resumed.
 - Listing content is fictional. Gallery interiors are reused across homes and do not depict one real property.
