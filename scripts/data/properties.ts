@@ -27,7 +27,8 @@ const cover = (name: string, alt: string): PropertyImage => ({ src: `/images/pro
 
 /**
  * DEMONSTRATION DATA. Every listing is fictional and the photographs are illustrative.
- * Read this through `@/lib/properties/repository`, not directly.
+ * This is the source for the database seed script and test expectations; the website
+ * reads listings from Supabase.
  */
 export const properties: Property[] = [
   {

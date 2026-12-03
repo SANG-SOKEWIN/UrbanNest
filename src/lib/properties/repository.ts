@@ -1,54 +1,39 @@
 /**
- * The only module that knows where listings come from. Every function is async so that
- * a database (Supabase, in a later phase) can replace the local array without changing callers.
+ * The application's only access to listings. Runs on the server with the publishable key,
+ * so Row Level Security applies to every request.
+ *
+ * Caching: results used by many visitors are cached for 60 seconds. Free-text and filtered
+ * searches are always live. Errors are never cached.
  */
-import { properties } from "@/data/properties";
-import { filterProperties, PAGE_SIZE, sortProperties, type SearchQuery } from "@/lib/search";
-import { LOCATIONS, type Location, type Property, type PropertySummary } from "@/types/property";
+import "server-only";
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
+import * as queries from "@/lib/properties/queries";
+import type { SearchQuery } from "@/lib/search";
+import { createDatabaseClient, type DatabaseClient } from "@/lib/supabase/client";
+import { requireEnv } from "@/lib/supabase/config";
 
-export function toSummary(p: Property): PropertySummary {
-  const { id, slug, title, district, location, type, status, price, bedrooms, bathrooms, area, cover, availability } = p;
-  return { id, slug, title, district, location, type, status, price, bedrooms, bathrooms, area, cover, availability };
+export const REVALIDATE_SECONDS = 60;
+
+let client: DatabaseClient | undefined;
+const db = () => (client ??= createDatabaseClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_PUBLISHABLE_KEY")));
+
+function cached<A extends unknown[], R>(name: string, load: (...args: A) => Promise<R>) {
+  // `cache` also removes duplicate calls within one render (page and metadata).
+  return cache((...args: A) =>
+    // The database URL is part of the key, so switching projects never serves old entries.
+    unstable_cache(load, [name, process.env.SUPABASE_URL ?? ""], { revalidate: REVALIDATE_SECONDS, tags: ["properties"] })(...args),
+  );
 }
 
-/** Results are cumulative: page 2 returns the first two pages, so "load more" survives a refresh. */
-export async function searchProperties(query: SearchQuery) {
-  const matches = sortProperties(filterProperties(properties, query), query.sort);
-  return { items: matches.slice(0, query.page * PAGE_SIZE).map(toSummary), total: matches.length };
-}
+export const searchProperties = (query: SearchQuery) => queries.searchProperties(db(), query);
 
-export async function getAllSummaries() {
-  return properties.map(toSummary);
-}
+export const getSummariesByIds = (ids: string[]) => queries.getSummariesByIds(db(), ids);
 
-export async function getAllSlugs() {
-  return properties.map((p) => p.slug);
-}
+export const getFeaturedProperties = cached("featured", () => queries.getFeaturedProperties(db()));
 
-export async function getPropertyBySlug(slug: string) {
-  return properties.find((p) => p.slug === slug) ?? null;
-}
+export const getPropertyBySlug = cached("property", (slug: string) => queries.getPropertyBySlug(db(), slug));
 
-export async function getFeaturedProperties(limit = 6) {
-  return sortProperties(properties.filter((p) => p.featured), "featured").slice(0, limit).map(toSummary);
-}
+export const getRelatedProperties = cached("related", (id: string) => queries.getRelatedProperties(db(), id));
 
-/** Same buy/rent status only, preferring the same location, then type, then a similar price. */
-export async function getRelatedProperties(property: Property, limit = 3) {
-  const score = (p: Property) =>
-    (p.location === property.location ? 4 : 0) +
-    (p.type === property.type ? 2 : 0) +
-    (1 - Math.min(Math.abs(p.price - property.price) / property.price, 1));
-
-  return properties
-    .filter((p) => p.id !== property.id && p.status === property.status && p.availability !== "unavailable")
-    .sort((a, b) => score(b) - score(a))
-    .slice(0, limit)
-    .map(toSummary);
-}
-
-export async function getLocationCounts() {
-  return Object.fromEntries(
-    LOCATIONS.map((name) => [name, properties.filter((p) => p.location === name).length]),
-  ) as Record<Location, number>;
-}
+export const getLocationCounts = cached("location-counts", () => queries.getLocationCounts(db()));
