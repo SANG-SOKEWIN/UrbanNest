@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is built and tested locally with a stand-in for Telegram; **it has not been verified against live Telegram or the hosted database**. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is built, and one end-to-end run was verified with the local database and live Telegram; **it has not yet been run against the hosted database or the live site**. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -198,7 +198,7 @@ tests/                unit/, integration/ and e2e/
 
 ## Test results
 
-Phase 4, run on 2026-12-03 against the **local** Supabase stack. **Telegram was always a stand-in or a mocked response; no real message has been sent.**
+Phase 4, run on 2026-12-03 against the **local** Supabase stack. **In these automated tests Telegram is always a stand-in or a mocked response.**
 
 | Check | Uses | Result |
 | --- | --- | --- |
@@ -206,6 +206,8 @@ Phase 4, run on 2026-12-03 against the **local** Supabase stack. **Telegram was 
 | Unit: search, favorites, validation, Telegram format and failures | Mocked `fetch` | 46 passed |
 | Database: Phase 3 tests plus submission, duplicates, rate limits, retry, access control | Real local Supabase, stand-in Telegram | 72 passed |
 | Browser: discovery, dropdowns, forms, confirmation, outage | Real local Supabase, stand-in Telegram | 74 passed |
+
+Manual end-to-end test with live Telegram, 2026-12-03: one viewing request with made-up details, submitted through the form and saved to the **local** database. The confirmation screen, database record and received Telegram message carried the same reference; the delivery log showed `sent` after 1 attempt; the message held no name or phone number.
 
 The hosted project was last verified in Phase 3 (read-only: 9 health checks, 35 data tests, 48 browser tests).
 
@@ -226,7 +228,7 @@ The hosted project was last verified in Phase 3 (read-only: 9 health checks, 35 
 | 1 | Brand, design system and landing page | Done |
 | 2 | Property search, detail pages and favorites | Done |
 | 3 | Supabase and PostgreSQL: listings and security | Done |
-| 4 | Lead capture and Telegram notifications | Built; live verification pending |
+| 4 | Lead capture and Telegram notifications | Verified locally; hosted setup pending |
 | 5 | Administration dashboard | Planned |
 | 6 | SEO and audits (Vercel deployment is already live) | Planned |
 | Later | Gemini API: AI assistance | Optional |
@@ -257,7 +259,7 @@ Deployed on Vercel from `main`. It needs `SUPABASE_URL` and `SUPABASE_PUBLISHABL
 
 ## Known limitations
 
-- Live Telegram delivery and the Phase 4 migration on the hosted database are not yet verified.
+- The Phase 4 migration and enquiry flow are not yet verified on the hosted database or the live site.
 - No dashboard: stored enquiries are read in the Supabase table editor.
 - Phone numbers are checked for format only, not verified.
 - Failed alerts are retried only when the retry endpoint is called. If the server stops between sending and recording, a retry can send a duplicate.

@@ -55,7 +55,7 @@ Visual direction approved; these changes polish it.
 - [x] Transactional, idempotent storage with rate limiting and 30-day retention
 - [x] Telegram alerts with delivery logs and protected retry
 - [x] Tests with a stand-in for Telegram
-- [ ] Owner configures a bot; one approved end-to-end test
+- [x] Owner configured a bot; one approved end-to-end test (local database, live Telegram)
 - [ ] Apply the migration to the hosted database and enable testing on Vercel
 
 ### Phase 5: Administration dashboard
