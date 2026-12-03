@@ -54,6 +54,9 @@ async function main() {
   report("anonymous cannot change publication", publish.error?.code === DENIED, publish.error?.code ?? "");
   report("anonymous is not an administrator", (await db.rpc("is_admin")).data === false);
 
+  const quota = await db.rpc("consume_ai_quota", { p_visitor: "x", p_visitor_limit: 0, p_pool: "public", p_pool_limit: 0, p_minute_limit: 0 });
+  report("anonymous cannot spend the AI budget", quota.error?.code === DENIED, quota.error?.code ?? "");
+
   if (failures) process.exitCode = 1;
 }
 

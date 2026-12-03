@@ -5,7 +5,7 @@ import { Noto_Sans_Khmer } from "next/font/google";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Blocks } from "@/components/concierge/Blocks";
 import { GuidedSearch } from "@/components/concierge/GuidedSearch";
-import { askConcierge, guidedSearch } from "@/lib/concierge/actions";
+import { askConcierge, conciergeStatus, guidedSearch } from "@/lib/concierge/actions";
 import { summarise } from "@/lib/concierge/reply";
 import { emptyCriteria, MAX_HISTORY, MAX_MESSAGE, type Block, type Criteria, type Lang, type Turn } from "@/lib/concierge/types";
 import { UI } from "@/lib/concierge/ui-text";
@@ -30,6 +30,10 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
   const [failed, setFailed] = useState<string | null>(null);
   const [ai, setAi] = useState<Turn["ai"] | null>(null);
   const [guided, setGuided] = useState(false);
+  const [offer, setOffer] = useState<Awaited<ReturnType<typeof conciergeStatus>> | null>(null);
+  /** Null until the visitor chooses. Held in memory only. */
+  const [consent, setConsent] = useState<boolean | null>(null);
+  const [testerCode, setTesterCode] = useState("");
   const history = useRef<string[]>([]);
   const lang = chosen ?? detected;
   const text = UI[lang];
@@ -69,6 +73,11 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
     }
   };
 
+  useEffect(() => {
+    // If the check fails the concierge simply stays in basic mode.
+    conciergeStatus().then(setOffer).catch(() => setOffer({ offered: false, testerOnly: false, testerCode: false, region: true }));
+  }, []);
+
   // A phone panel covers the page, so it closes when a link leads elsewhere.
   const leave = () => {
     if (dialog.current?.matches(":modal")) dialog.current.close();
@@ -83,7 +92,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
     setFailed(null);
     setBusy(true);
     try {
-      const turn = await askConcierge({ message, criteria, lang: chosen, history: history.current, consent: false, testerCode: "" });
+      const turn = await askConcierge({ message, criteria, lang: chosen, history: history.current, consent: consent === true, testerCode });
       history.current = [...history.current, message].slice(-MAX_HISTORY);
       setCriteria(turn.criteria);
       setDetected(turn.lang);
@@ -111,6 +120,12 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
     send(draft);
   };
 
+  const testerField = (
+    <label className="mb-2 block font-bold">{text.tester}
+      <input type="password" autoComplete="off" value={testerCode} onChange={(e) => setTesterCode(e.target.value)} className="mt-1 block min-h-11 w-full border border-line bg-white px-3 text-base font-normal" />
+    </label>
+  );
+
   const iconButton = "flex size-11 shrink-0 items-center justify-center text-ivory hover:bg-ivory/10";
 
   return (
@@ -136,11 +151,31 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
       </header>
 
       <p role="status" aria-live="polite" className="border-b border-line bg-sand px-4 py-1.5 text-xs leading-5">
-        {ai ? text.status[ai.mode === "on" ? "on" : ai.reason] : `${text.demo} ${text.warning}`}
+        {ai ? text.status[ai.mode === "on" ? "on" : ai.reason] : offer && !offer.offered ? text.status[offer.region ? "off" : "region"] : text.demo}
+        {offer?.offered && consent !== null && (
+          <button type="button" className="-my-1.5 ml-2 inline-flex min-h-11 items-center font-bold text-forest underline" onClick={() => { setConsent(null); setAi(null); }}>{text.settings}</button>
+        )}
       </p>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" role="log" aria-label={text.chat} tabIndex={0}>
         <p className="max-w-[90%] border border-line bg-white p-3 text-sm leading-6">{text.welcome}</p>
+        {offer?.offered && consent === null && (
+          <section aria-label={text.consentTitle} className="mt-3 border border-forest bg-sand/60 p-3 text-sm leading-6">
+            <h3 className="font-sans font-bold">{text.consentTitle}</h3>
+            <p className="mt-1">{text.consentText}</p>
+            <a href="/privacy" target="_blank" className="inline-flex min-h-11 items-center font-bold text-forest underline">{text.privacy}</a>
+            {offer.testerOnly ? testerField : offer.testerCode && (
+              <details className="mb-2">
+                <summary className="min-h-11 cursor-pointer py-2.5 font-bold text-forest">{text.tester}</summary>
+                {testerField}
+              </details>
+            )}
+            <div className="grid gap-2">
+              <button type="button" onClick={() => setConsent(true)} className="min-h-11 bg-forest px-3 font-bold text-ivory hover:bg-forest-deep">{text.consentAccept}</button>
+              <button type="button" onClick={() => setConsent(false)} className="min-h-11 border border-forest px-3 font-bold text-forest">{text.consentDecline}</button>
+            </div>
+          </section>
+        )}
         {messages.length === 0 && (
           <ul className="mt-3 space-y-2">
             {text.starters.map((starter) => (
