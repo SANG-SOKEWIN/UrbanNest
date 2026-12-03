@@ -38,3 +38,20 @@ test("filters work", async ({ page }) => {
   await expect(page.getByRole("cell", { name: /DEMO-/ }).first()).toBeVisible();
   await expect(page.locator("tbody").getByText("New", { exact: true })).toHaveCount(0);
 });
+
+test("chart dates sit directly under their own day", async ({ page }) => {
+  await page.goto("/demo/admin");
+  await expect(page.locator(".recharts-bar-rectangle").first()).toBeVisible();
+  const offsets = await page.locator("main figure").first().evaluate((figure) => {
+    const days = [...figure.querySelectorAll("table tr")].map((row) => ({ label: row.querySelector("th")!.textContent!, count: Number(row.querySelector("td")!.textContent) }));
+    const centre = (element: Element) => element.getBoundingClientRect().x + element.getBoundingClientRect().width / 2;
+    const bars = [...figure.querySelectorAll(".recharts-bar-rectangle path")].map(centre).sort((a, b) => a - b);
+    const filled = days.flatMap((day, i) => (day.count > 0 ? [i] : []));
+    const step = (bars.at(-1)! - bars[0]) / (filled.at(-1)! - filled[0]);
+    return [...figure.querySelectorAll("svg text")]
+      .filter((text) => /[A-Za-z]/.test(text.textContent!))
+      .map((text) => Math.abs(centre(text) - (bars[0] + step * (days.findIndex((d) => d.label === text.textContent) - filled[0]))));
+  });
+  expect(offsets.length).toBeGreaterThan(2);
+  expect(Math.max(...offsets)).toBeLessThan(1.5);
+});

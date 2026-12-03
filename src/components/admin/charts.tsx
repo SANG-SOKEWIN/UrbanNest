@@ -28,9 +28,10 @@ export function TrendChart({ title, unit, data, height = 220 }: { title: string;
       <div aria-hidden style={{ height }}>
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
           {/* Daily and monthly counts are discrete, so bars rather than a joined line. */}
-          <BarChart accessibilityLayer={false} data={data} margin={{ top: 6, right: 4, left: -28, bottom: 0 }} barCategoryGap="28%">
+          <BarChart accessibilityLayer={false} data={data} margin={{ top: 6, right: 22, left: -28, bottom: 0 }} barCategoryGap="28%">
             <CartesianGrid stroke="#e4e9e6" strokeDasharray="3 4" vertical={false} />
-            <XAxis dataKey="label" tick={axis} tickFormatter={pretty} tickLine={false} axisLine={{ stroke: "#e4e9e6" }} minTickGap={28} tickMargin={8} />
+            {/* Tick marks tie each date to its day, including days with no bar. */}
+            <XAxis dataKey="label" tick={axis} tickFormatter={pretty} tickLine={{ stroke: "#8a978f" }} tickSize={5} axisLine={{ stroke: "#c9d1cc" }} minTickGap={28} tickMargin={4} />
             <YAxis tick={axis} tickLine={false} axisLine={false} domain={[0, top]} ticks={ticks} allowDecimals={false} />
             <Tooltip
               cursor={{ fill: "#e8f2ec", fillOpacity: 0.7 }}
