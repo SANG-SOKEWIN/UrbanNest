@@ -1,7 +1,7 @@
 /** Appointments and alert retries. Telegram is the local stand-in. */
 import { expect, test } from "@playwright/test";
 import { telegramPort } from "../../playwright.config";
-import { createTestAdmin, database, isLocal, signIn } from "./admin-helpers";
+import { choose, createTestAdmin, database, isLocal, signIn } from "./admin-helpers";
 import { createLead, removeLeads } from "./admin-seed";
 
 test.skip(!isLocal, "Creates records, so it runs against the local database only.");
@@ -39,7 +39,7 @@ test("confirm, refuse a clash, reschedule and cancel", async ({ page }) => {
   await expect(page.getByText("overlaps another confirmed viewing")).toBeVisible();
 
   await manage(`${NAME} One`);
-  await item(`${NAME} One`).getByLabel("Time (Cambodia)").selectOption("15:00");
+  await choose(item(`${NAME} One`), "Time (Cambodia)", "15:00");
   await item(`${NAME} One`).getByRole("button", { name: "Reschedule" }).click();
   await expect(page.getByText("Appointment saved.")).toBeVisible();
   expect((await viewingOf(first.id)).scheduled_time).toBe("15:00:00");

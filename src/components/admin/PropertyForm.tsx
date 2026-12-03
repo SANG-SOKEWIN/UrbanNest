@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useActionState, useState, useTransition } from "react";
+import { FormSelect } from "@/components/admin/FormSelect";
 import { button, input, Panel, primary } from "@/components/admin/ui";
 import { saveProperty, uploadImage } from "@/lib/admin/property-actions";
 import type { PropertyImageInput } from "@/lib/admin/property-form";
@@ -45,12 +46,19 @@ export function PropertyForm({ initial }: { initial: PropertyValues }) {
       "aria-describedby": error ? `${name}-error` : undefined,
       onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [name]: e.target.value })),
     };
+    if (options?.select) {
+      return (
+        <div>
+          <FormSelect name={name} label={label} value={values[name]} onChange={(next) => setValues((v) => ({ ...v, [name]: next }))}
+            options={options.select.map(([value, text]) => ({ value, label: text }))} />
+          {error && <p className="mt-1 text-sm text-red-800">{error}</p>}
+        </div>
+      );
+    }
     return (
       <div>
         <label htmlFor={name} className={labelClass}>{label}</label>
-        {options?.select ? (
-          <select {...props}>{options.select.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select>
-        ) : options?.rows ? (
+        {options?.rows ? (
           <textarea {...props} rows={options.rows} className={`${input} mt-1 py-2`} />
         ) : (
           <input {...props} type={options?.type ?? "text"} />

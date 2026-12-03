@@ -39,7 +39,7 @@ export function Stat({ label, value, note }: { label: string; value: ReactNode; 
     <div className="border border-line bg-white p-4">
       <dt className="text-xs font-bold tracking-wide text-stone uppercase">{label}</dt>
       <dd className="mt-2 text-3xl font-bold text-forest tabular-nums">{value}</dd>
-      {note && <p className="mt-1 text-xs leading-5 text-stone">{note}</p>}
+      {note && <dd className="mt-1 text-xs leading-5 text-stone">{note}</dd>}
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function Badge({ value }: { value: keyof typeof badge }) {
 /** Scrolls sideways inside its own box on narrow screens, never the whole page. */
 export function Table({ label, head, children }: { label: string; head: ReactNode[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto border border-line bg-white" role="region" aria-label={label} tabIndex={0}>
+    <div className="relative overflow-x-auto border border-line bg-white" role="region" aria-label={label} tabIndex={0}>
       <table className="w-full min-w-[40rem] text-left text-sm">
         <caption className="sr-only">{label}</caption>
         <thead className="border-b border-line bg-sand/60 text-xs tracking-wide text-stone uppercase">

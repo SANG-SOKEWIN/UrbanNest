@@ -16,7 +16,7 @@ export function Chart({ title, data, type = "bar" }: { title: string; data: Poin
       <div aria-hidden className="h-56">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 224 }}>
           {type === "line" ? (
-            <LineChart data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+            <LineChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
               <CartesianGrid stroke="#ebe4d6" vertical={false} />
               <XAxis dataKey="label" tick={axis} minTickGap={20} />
               <YAxis allowDecimals={false} tick={axis} />
@@ -24,7 +24,7 @@ export function Chart({ title, data, type = "bar" }: { title: string; data: Poin
               <Line dataKey="value" name={title} stroke={FOREST} strokeWidth={2} dot={false} isAnimationActive={false} />
             </LineChart>
           ) : (
-            <BarChart data={data} layout={rows ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, left: rows ? 8 : -24, bottom: 0 }}>
+            <BarChart accessibilityLayer={false} data={data} layout={rows ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, left: rows ? 8 : -24, bottom: 0 }}>
               <CartesianGrid stroke="#ebe4d6" horizontal={!rows} vertical={rows} />
               {rows ? <XAxis type="number" allowDecimals={false} tick={axis} /> : <XAxis dataKey="label" tick={axis} interval={0} />}
               {rows ? <YAxis type="category" dataKey="label" width={130} tick={axis} /> : <YAxis allowDecimals={false} tick={axis} />}

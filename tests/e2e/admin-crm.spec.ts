@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createTestAdmin, database, isLocal, signIn } from "./admin-helpers";
+import { choose, createTestAdmin, database, isLocal, signIn } from "./admin-helpers";
 import { createLead, removeLeads } from "./admin-seed";
 
 test.skip(!isLocal, "Creates records, so it runs against the local database only.");
@@ -33,10 +33,10 @@ test("find a lead, work it, and see it move in the pipeline", async ({ page }) =
   await page.getByRole("link", { name: lead.reference }).click();
   await expect(page.getByRole("heading", { name: NAME })).toBeVisible();
 
-  await page.getByRole("combobox", { name: "Stage" }).selectOption("contacted");
+  await choose(page, "Stage", "Contacted");
   await page.getByRole("button", { name: "Save stage" }).click();
   await expect(page.getByText("Stage changed from new to contacted")).toBeVisible();
-  await page.getByRole("combobox", { name: "Assigned agent" }).selectOption({ label: "CRM Test Agent" });
+  await choose(page, "Assigned agent", "CRM Test Agent");
   await page.getByRole("button", { name: "Save assigned agent" }).click();
   await expect(page.getByText("Assigned to CRM Test Agent")).toBeVisible();
   await page.getByLabel("Note", { exact: true }).fill("Prefers afternoons.");
@@ -51,7 +51,7 @@ test("find a lead, work it, and see it move in the pipeline", async ({ page }) =
   const card = column("Contacted").getByRole("listitem").filter({ hasText: NAME });
   await expect(card).toBeVisible();
   // Keyboard alternative.
-  await card.getByRole("combobox").selectOption("negotiating");
+  await choose(card, `Stage for ${NAME}`, "Negotiating");
   await card.getByRole("button", { name: /^Save stage/ }).click();
   await expect(column("Negotiating").getByRole("link", { name: NAME })).toBeVisible();
   // Drag and drop.

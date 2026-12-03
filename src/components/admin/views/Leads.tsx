@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FormSelect } from "@/components/admin/FormSelect";
 import { Badge, button, Empty, input, link, PageHeader, Table, when } from "@/components/admin/ui";
 import { filterLeads, paginate, query, type Params } from "@/lib/admin/filters";
 import { LEAD_STAGES, type Dataset } from "@/lib/admin/types";
@@ -7,13 +8,8 @@ import { KIND_LABEL } from "@/lib/enquiries/validation";
 
 export function Filter({ name, label, value, options, all = "All" }: { name: string; label: string; value?: string; options: [string, string][]; all?: string }) {
   return (
-    <label className="min-w-36 flex-1 text-xs font-bold text-stone uppercase">
-      {label}
-      <select name={name} defaultValue={value ?? ""} className={`${input} mt-1 font-normal normal-case`}>
-        <option value="">{all}</option>
-        {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-      </select>
-    </label>
+    <FormSelect key={value ?? ""} name={name} label={label} defaultValue={value} className="min-w-36 flex-1"
+      options={[{ value: "", label: all }, ...options.map(([v, text]) => ({ value: v, label: text }))]} />
   );
 }
 

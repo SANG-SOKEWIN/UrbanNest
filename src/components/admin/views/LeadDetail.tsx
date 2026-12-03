@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FormSelect } from "@/components/admin/FormSelect";
 import { SelectForm, Submit, type Action } from "@/components/admin/controls";
 import { Badge, button, Empty, input, link, PageHeader, Panel, primary, when } from "@/components/admin/ui";
 import { LEAD_STAGES, type AdminLead, type Dataset, type LeadEvent } from "@/lib/admin/types";
@@ -33,9 +34,7 @@ export function LeadDetail({ data, lead, events, base, actions }: Props) {
       <input type="hidden" name="leadId" value={lead.id} />
       <input type="hidden" name="type" value={type} />
       {type === "contact" && (
-        <label className="block text-sm font-semibold">Method
-          <select name="method" className={`${input} mt-1`}>{["Phone", "Telegram", "Email", "In person"].map((m) => <option key={m}>{m}</option>)}</select>
-        </label>
+        <FormSelect name="method" label="Method" defaultValue="Phone" options={["Phone", "Telegram", "Email", "In person"].map((m) => ({ value: m, label: m }))} />
       )}
       <label className="block text-sm font-semibold">{title}
         <textarea name="body" required maxLength={1900} rows={3} className={`${input} mt-1 py-2`} />

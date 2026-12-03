@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 export const url = process.env.SUPABASE_URL ?? "";
@@ -35,4 +35,9 @@ export async function signIn(page: Page, admin: { email: string; password: strin
   await page.getByLabel("Password").fill(admin.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+}
+
+export async function choose(scope: Page | Locator, label: string | RegExp, option: string) {
+  await scope.getByRole("combobox", { name: label, exact: true }).click();
+  await scope.getByRole("option", { name: option, exact: true }).click();
 }

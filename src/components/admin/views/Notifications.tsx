@@ -20,7 +20,7 @@ export function Notifications({ data, base, params, retry, maxAttempts }: { data
       <PageHeader title="Notifications" description={`${total} Telegram alerts. Failed and unsent alerts can be retried up to ${maxAttempts} attempts.`} />
       <p role="status" className="mb-3 text-sm font-semibold text-forest empty:hidden">{RESULTS[params.result ?? ""] ?? ""}</p>
       {rows.length === 0 ? <Empty>No notifications yet.</Empty> : (
-        <Table label="Notifications" head={["Notification", "Lead", "Type", "Status", "Attempts", "Last attempt", "Error", ""]}>
+        <Table label="Notifications" head={["Notification", "Lead", "Type", "Status", "Attempts", "Last attempt", "Error", <span key="a" className="sr-only">Actions</span>]}>
           {rows.map((n) => {
             const item = lead.get(n.leadId ?? "");
             return (

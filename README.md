@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is built and tested locally; **it is not yet migrated, deployed or verified on the hosted project**. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -35,6 +35,8 @@ Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. P
 | `/properties/[slug]` | Property detail; unknown slugs return 404 | Server, per request |
 | `/favorites` | Saved homes | Static shell, filled in the browser |
 | `/privacy` | Demonstration privacy notice | Static |
+| `/admin/…` | Dashboard, signed-in administrators only | Server, per request |
+| `/demo/admin/…` | Read-only demo dashboard | Server, per request |
 | `/api/notifications/retry` | Protected `POST`: retry unsent alerts | Server, per request |
 | `/credits` | Image attribution | Static |
 
@@ -104,6 +106,26 @@ To allow tester submissions on the live site:
 3. In Vercel (Production, type Secret) add `SUPABASE_SECRET_KEY`, `ENQUIRY_ACCESS_CODE`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and `TELEGRAM_NOTIFICATIONS_ENABLED=true`. Optionally `NOTIFICATION_RETRY_SECRET`.
 4. Redeploy, and submit one test with made-up details.
 
+## Administration dashboard
+
+An authenticated CRM at `/admin` (properties, leads, pipeline, appointments, alerts, analytics, CSV export) and a public read-only demo with fictional data at `/demo/admin`.
+
+```
+Visitor ──> /demo/admin ──> generated fictional data (no database)
+Staff   ──> /admin ──proxy──> page or action ──requireAdmin──> Supabase (own session) ──RLS──> data
+```
+
+Setup, authorization, features, metric definitions, screenshots and limitations: [docs/admin.md](docs/admin.md).
+
+### Deploying Phase 5
+
+1. `npx supabase db push --remote --dry-run` should list five `20261205…` migrations; then run it without `--dry-run`.
+2. `npm run db:verify`.
+3. Disable signups and run `npm run admin:create` (see [docs/admin.md](docs/admin.md#creating-the-first-administrator)).
+4. Merge to `main`. No new Vercel variables are needed.
+
+Apply the migrations **before** deploying the code.
+
 ## Data architecture
 
 ```
@@ -168,6 +190,7 @@ For a hosted project, follow [docs/database.md](docs/database.md#hosted-supabase
 | `npm run check` | All of the above |
 | `npm run build` / `npm start` | Build and serve |
 | `npm run db:seed` / `db:verify` | Load the listings / read-only health check |
+| `npm run admin:create` | Create or reset an administrator |
 | `npm run telegram:chat-id` / `telegram:test` | Find your chat id / send one real test message |
 
 The first build downloads the fonts from Google Fonts, so it needs a network connection.
@@ -198,16 +221,14 @@ tests/                unit/, integration/ and e2e/
 
 ## Test results
 
-Phase 4, run on 2026-12-03 against the **local** Supabase stack. **In these automated tests Telegram is always a stand-in or a mocked response.**
+Phase 5, run on 2026-12-03 against the **local** Supabase stack with fictional records. Telegram was a stand-in. **Nothing from Phase 5 has run against the hosted project.**
 
-| Check | Uses | Result |
-| --- | --- | --- |
-| ESLint, type check, production build | None | Pass |
-| Unit: search, favorites, validation, Telegram format and failures | Mocked `fetch` | 46 passed |
-| Database: Phase 3 tests plus submission, duplicates, rate limits, retry, access control | Real local Supabase, stand-in Telegram | 72 passed |
-| Browser: discovery, dropdowns, forms, confirmation, outage | Real local Supabase, stand-in Telegram | 74 passed |
-
-Manual end-to-end test with live Telegram, 2026-12-03: one viewing request with made-up details, submitted through the form and saved to the **local** database. The confirmation screen, database record and received Telegram message carried the same reference; the delivery log showed `sent` after 1 attempt; the message held no name or phone number.
+| Check | Result |
+| --- | --- |
+| ESLint, type check, production build | Pass |
+| Unit tests (incl. metrics, CSV safety, listing validation, demo isolation) | 71 passed |
+| Database tests (incl. admin rights, listings, history, appointment rules) | 89 passed |
+| Browser tests (incl. sign-in, CRM flows, uploads, demo, mobile) | 94 passed |
 
 ### Production verification, 2026-12-03
 
@@ -249,7 +270,7 @@ The hosted project was also verified in Phase 3 (read-only: 9 health checks, 35 
 | 2 | Property search, detail pages and favorites | Done |
 | 3 | Supabase and PostgreSQL: listings and security | Done |
 | 4 | Lead capture and Telegram notifications | Done |
-| 5 | Administration dashboard | Planned |
+| 5 | Administration dashboard, CRM and analytics | Built; hosted setup pending |
 | 6 | SEO and audits (Vercel deployment is already live) | Planned |
 | Later | Gemini API: AI assistance | Optional |
 
@@ -280,7 +301,7 @@ Deployed on Vercel from `main`. It needs `SUPABASE_URL` and `SUPABASE_PUBLISHABL
 ## Known limitations
 
 - In production only the viewing request has been run with an access code; see the production verification above.
-- No dashboard: stored enquiries are read in the Supabase table editor.
+- Dashboard limitations are listed in [docs/admin.md](docs/admin.md#limitations).
 - Phone numbers are checked for format only, not verified.
 - Failed alerts are retried only when the retry endpoint is called. If the server stops between sending and recording, a retry can send a duplicate.
 - Demo submissions are not rate limited; they read one listing and store nothing.

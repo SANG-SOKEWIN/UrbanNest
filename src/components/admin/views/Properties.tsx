@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Filter } from "@/components/admin/views/Leads";
 import { Badge, button, Empty, input, link, PageHeader, primary, Table } from "@/components/admin/ui";
 import { filterProperties, type Params } from "@/lib/admin/filters";
 import type { Dataset } from "@/lib/admin/types";
@@ -17,16 +18,6 @@ interface Props {
 
 export function Properties({ data, base, params, readOnly }: Props) {
   const rows = filterProperties(data.properties, params);
-  const select = (name: string, label: string, options: [string, string][]) => (
-    <label className="min-w-36 flex-1 text-xs font-bold text-stone uppercase">
-      {label}
-      <select name={name} defaultValue={params[name] ?? ""} className={`${input} mt-1 font-normal normal-case`}>
-        <option value="">All</option>
-        {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-      </select>
-    </label>
-  );
-
   return (
     <>
       <PageHeader title="Properties" description={`${rows.length} of ${data.properties.length} listings`}>
@@ -37,10 +28,10 @@ export function Properties({ data, base, params, readOnly }: Props) {
           Search
           <input type="search" name="q" defaultValue={params.q} placeholder="Name, district or reference" className={`${input} mt-1 font-normal normal-case`} />
         </label>
-        {select("publication", "Publication", [["published", "Published"], ["draft", "Draft"], ["archived", "Archived"]])}
-        {select("location", "Location", LOCATIONS.map((l) => [l, l]))}
-        {select("purpose", "Listing", [["sale", "For sale"], ["rent", "For rent"]])}
-        {select("sort", "Sort", [["title", "Name"], ["price", "Price"], ["listed", "Newest"]])}
+        <Filter name="publication" label="Publication" value={params.publication} options={[["published", "Published"], ["draft", "Draft"], ["archived", "Archived"]]} />
+        <Filter name="location" label="Location" value={params.location} options={LOCATIONS.map((l) => [l, l])} />
+        <Filter name="purpose" label="Listing" value={params.purpose} options={[["sale", "For sale"], ["rent", "For rent"]]} />
+        <Filter name="sort" label="Sort" value={params.sort} options={[["title", "Name"], ["price", "Price"], ["listed", "Newest"]]} />
         <button type="submit" className={button}>Apply</button>
         <Link href={`${base}/properties`} className={`${link} flex min-h-11 items-center text-sm`}>Clear</Link>
       </form>

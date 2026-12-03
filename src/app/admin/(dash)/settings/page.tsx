@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
       <div className="space-y-4">
         <Panel title="Agents">
           <p className="mb-3 text-sm text-stone">Agents can be assigned to enquiries. Adding one here does not create a login; administrators are created with the setup script.</p>
-          <Table label="Agents" head={["Name", "Email", "Access", "Status", ""]}>
+          <Table label="Agents" head={["Name", "Email", "Access", "Status", <span key="a" className="sr-only">Actions</span>]}>
             {data.map((a) => (
               <tr key={a.id}>
                 <td className="font-semibold">{a.full_name}</td>

@@ -84,11 +84,11 @@ export function Shell({ base, user, signOut, banner, children }: Props) {
       </dialog>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {banner}
-        <div className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 lg:px-8">
+        {banner && <aside aria-label="Notice">{banner}</aside>}
+        <header className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 lg:px-8">
           <button type="button" aria-label="Open dashboard menu" className="-ml-2 flex size-11 items-center justify-center lg:invisible" onClick={() => drawer.current?.showModal()}><Menu aria-hidden /></button>
           <p className="truncate text-sm text-stone">{user}</p>
-        </div>
+        </header>
         <main id="content" className="min-w-0 flex-1 px-4 py-6 lg:px-8">{children}</main>
       </div>
     </div>

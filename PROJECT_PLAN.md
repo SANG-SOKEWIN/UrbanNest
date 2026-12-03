@@ -59,8 +59,14 @@ Visual direction approved; these changes polish it.
 - [x] Migration applied to the hosted database; access-code testing enabled on Vercel
 - [x] Live site verified: confirmation, database record and Telegram alert share one reference
 
-### Phase 5: Administration dashboard
-- Sign-in for staff, enquiry list and status changes, retrying failed alerts
+### Phase 5: Administration dashboard (awaiting review)
+- [x] 5A Authentication, authorization and layout
+- [x] 5B Property management
+- [x] 5C Leads and sales pipeline
+- [x] 5D Appointments and notifications
+- [x] 5E Analytics and CSV export
+- [x] 5F Public demo dashboard and security audit
+- [ ] Apply migrations to the hosted project, create the administrator, deploy and verify
 
 ### Later: AI assistance (optional, Gemini API)
 - Natural-language property search or drafted lead replies

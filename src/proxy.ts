@@ -27,6 +27,7 @@ export async function proxy(request: NextRequest) {
   }
   response.headers.set("Cache-Control", "no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("X-Frame-Options", "DENY");
   return response;
 }
 

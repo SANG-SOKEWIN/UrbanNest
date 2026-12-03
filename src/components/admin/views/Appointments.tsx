@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FormSelect } from "@/components/admin/FormSelect";
 import type { Action } from "@/components/admin/controls";
 import { Badge, button, Empty, input, link, PageHeader, primary } from "@/components/admin/ui";
 import { DateFilter, Filter } from "@/components/admin/views/Leads";
@@ -46,15 +47,9 @@ function Item({ viewing: v, data, base, update }: { viewing: AdminViewing } & Pi
           <form action={update} className="grid gap-3 pt-2 sm:grid-cols-3">
             <input type="hidden" name="viewingId" value={v.id} />
             <label className="font-semibold">Date<input type="date" name="date" defaultValue={slot.date} className={`${input} mt-1`} disabled={!open} /></label>
-            <label className="font-semibold">Time (Cambodia)
-              <select name="time" defaultValue={slot.time} className={`${input} mt-1`} disabled={!open}>{TIME_SLOTS.map((t) => <option key={t}>{t}</option>)}</select>
-            </label>
-            <label className="font-semibold">Agent
-              <select name="agentId" defaultValue={v.agentId ?? ""} className={`${input} mt-1`}>
-                <option value="">None</option>
-                {data.agents.filter((a) => a.active || a.id === v.agentId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-              </select>
-            </label>
+            <FormSelect key={slot.time} name="time" label="Time (Cambodia)" defaultValue={slot.time} options={TIME_SLOTS.map((t) => ({ value: t, label: t }))} />
+            <FormSelect key={v.agentId ?? "none"} name="agentId" label="Agent" defaultValue={v.agentId ?? ""}
+              options={[{ value: "", label: "None" }, ...data.agents.filter((a) => a.active || a.id === v.agentId).map((a) => ({ value: a.id, label: a.name }))]} />
             <label className="font-semibold sm:col-span-3">Internal notes<textarea name="notes" rows={2} maxLength={4000} defaultValue={v.notes ?? ""} className={`${input} mt-1 py-2`} /></label>
             <div className="flex flex-wrap gap-2 sm:col-span-3">
               {open && <button type="submit" name="intent" value="confirm" className={primary}>{v.status === "confirmed" ? "Reschedule" : "Confirm"}</button>}

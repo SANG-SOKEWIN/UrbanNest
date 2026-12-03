@@ -6,7 +6,7 @@ import type { Dataset } from "@/lib/admin/types";
 import { addDays, KIND_LABEL, nowInPhnomPenh } from "@/lib/enquiries/validation";
 import { formatDate } from "@/lib/format";
 
-export function Overview({ data, base }: { data: Dataset; base: string }) {
+export function Overview({ data, base, readOnly }: { data: Dataset; base: string; readOnly?: boolean }) {
   const s = summary(data);
   const today = nowInPhnomPenh().date;
   const lead = new Map(data.leads.map((l) => [l.id, l]));
@@ -25,7 +25,7 @@ export function Overview({ data, base }: { data: Dataset; base: string }) {
   return (
     <>
       <PageHeader title="Overview" description="Figures are counted from current records. Enquiries are kept for 30 days.">
-        <Link href={`${base}/properties/new`} className={primary}>Add property</Link>
+        {!readOnly && <Link href={`${base}/properties/new`} className={primary}>Add property</Link>}
         <Link href={`${base}/leads`} className={button}>Manage leads</Link>
       </PageHeader>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
