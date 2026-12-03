@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is built and tested locally; **it is not yet migrated, deployed or verified on the hosted project**. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is deployed. Its core lead and appointment flow is verified on the live site; property editing, uploads, alert retry and CSV export have been tested locally only. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -119,7 +119,7 @@ Setup, authorization, features, metric definitions, screenshots and limitations:
 
 ### Deploying Phase 5
 
-1. `npx supabase db push --remote --dry-run` should list five `20261205…` migrations; then run it without `--dry-run`.
+1. `npx supabase db push --remote --dry-run` lists the four `20261205…` migrations on a database that does not have them yet; then run it without `--dry-run`.
 2. `npm run db:verify`.
 3. Disable signups and run `npm run admin:create` (see [docs/admin.md](docs/admin.md#creating-the-first-administrator)).
 4. Merge to `main`. No new Vercel variables are needed.
@@ -221,17 +221,31 @@ tests/                unit/, integration/ and e2e/
 
 ## Test results
 
-Phase 5, run on 2026-12-03 against the **local** Supabase stack with fictional records. Telegram was a stand-in. **Nothing from Phase 5 has run against the hosted project.**
+Automated tests, run on 2026-12-03 against the **local** Supabase stack with fictional records. Telegram was a stand-in.
 
 | Check | Result |
 | --- | --- |
 | ESLint, type check, production build | Pass |
 | Unit tests (incl. metrics, CSV safety, listing validation, demo isolation) | 71 passed |
 | Database tests (incl. admin rights, listings, history, appointment rules) | 89 passed |
-| Browser tests (incl. sign-in, CRM flows, uploads, demo, mobile) | 94 passed |
+| Browser tests (incl. sign-in, CRM flows, uploads, demo, mobile) | 97 passed |
 | Dashboard redesign: widths 1440, 1280, 1024, 768, 390 — overflow, console errors; axe at 1440 and 390 | No problems found |
 
-### Production verification, 2026-12-03
+### Phase 5 production verification, 2026-12-04
+
+Hosted Supabase project and <https://urbannest-five.vercel.app>.
+
+| Check | Result |
+| --- | --- |
+| Four `20261205…` migrations applied; existing listings and enquiries kept | Pass |
+| `npm run db:verify` | 15 of 15 pass |
+| Public sign-up disabled; one active administrator, created with `npm run admin:create` | Pass |
+| Home, listings, a property page, demo dashboard and sign-in page load | Pass |
+| Signed in; test enquiry `UNE-4AC3B5FAF1` moved to Contacted, note added, viewing confirmed | Confirmed in the database: history recorded, lead moved to Viewing Scheduled, no new alert |
+
+Not exercised in production: creating or editing listings, image upload, publication changes, adding agents, retrying an alert, CSV export, and rescheduling or cancelling a viewing.
+
+### Phase 4 production verification, 2026-12-03
 
 Live site (<https://urbannest-five.vercel.app>), hosted Supabase project and live Telegram, using made-up details.
 
@@ -271,7 +285,7 @@ The hosted project was also verified in Phase 3 (read-only: 9 health checks, 35 
 | 2 | Property search, detail pages and favorites | Done |
 | 3 | Supabase and PostgreSQL: listings and security | Done |
 | 4 | Lead capture and Telegram notifications | Done |
-| 5 | Administration dashboard, CRM and analytics | Built; hosted setup pending |
+| 5 | Administration dashboard, CRM and analytics | Done |
 | 6 | SEO and audits (Vercel deployment is already live) | Planned |
 | Later | Gemini API: AI assistance | Optional |
 
