@@ -49,14 +49,15 @@ Visual direction approved; these changes polish it.
 
 ## Phase 4 and later
 
-### Phase 4: Lead capture and automation (awaiting review)
+### Phase 4: Lead capture and automation (complete)
 - [x] Enquiry, consultation and viewing forms with validation and confirmation
 - [x] Demo mode for the public; access code for authorised testing
 - [x] Transactional, idempotent storage with rate limiting and 30-day retention
 - [x] Telegram alerts with delivery logs and protected retry
 - [x] Tests with a stand-in for Telegram
 - [x] Owner configured a bot; one approved end-to-end test (local database, live Telegram)
-- [ ] Apply the migration to the hosted database and enable testing on Vercel
+- [x] Migration applied to the hosted database; access-code testing enabled on Vercel
+- [x] Live site verified: confirmation, database record and Telegram alert share one reference
 
 ### Phase 5: Administration dashboard
 - Sign-in for staff, enquiry list and status changes, retrying failed alerts
