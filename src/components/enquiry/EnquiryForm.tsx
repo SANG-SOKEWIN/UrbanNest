@@ -17,6 +17,7 @@ import {
 interface Props {
   kind: EnquiryKind;
   property?: { id: string; title: string };
+  initialMessage?: string;
 }
 
 const FAILURES = {
@@ -27,10 +28,10 @@ const FAILURES = {
 
 const empty = { fullName: "", phone: "", email: "", preferredContact: "phone", topic: "", message: "", date: "", time: "", consent: false, accessCode: "", website: "" };
 
-export function EnquiryForm({ kind, property }: Props) {
+export function EnquiryForm({ kind, property, initialMessage }: Props) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
-  const [values, setValues] = useState(empty);
+  const [values, setValues] = useState(() => ({ ...empty, message: initialMessage?.slice(0, LIMITS.message) ?? "" }));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState("");
   const [result, setResult] = useState<Extract<SubmitResult, { status: "saved" | "demo" }> | null>(null);

@@ -4,7 +4,9 @@ import { ArrowUp, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { Noto_Sans_Khmer } from "next/font/google";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Blocks } from "@/components/concierge/Blocks";
-import { askConcierge } from "@/lib/concierge/actions";
+import { GuidedSearch } from "@/components/concierge/GuidedSearch";
+import { askConcierge, guidedSearch } from "@/lib/concierge/actions";
+import { summarise } from "@/lib/concierge/reply";
 import { emptyCriteria, MAX_HISTORY, MAX_MESSAGE, type Block, type Criteria, type Lang, type Turn } from "@/lib/concierge/types";
 import { UI } from "@/lib/concierge/ui-text";
 
@@ -27,6 +29,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [ai, setAi] = useState<Turn["ai"] | null>(null);
+  const [guided, setGuided] = useState(false);
   const history = useRef<string[]>([]);
   const lang = chosen ?? detected;
   const text = UI[lang];
@@ -48,7 +51,28 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [messages, busy, failed]);
+  }, [messages, busy, failed, guided]);
+
+  const runGuided = async (wanted: Criteria) => {
+    setGuided(false);
+    setFailed(null);
+    setBusy(true);
+    setMessages((m) => [...m, { from: "visitor", text: summarise(wanted, lang) }]);
+    try {
+      const turn = await guidedSearch(wanted, lang);
+      setCriteria(turn.criteria);
+      setMessages((m) => [...m, { from: "concierge", blocks: turn.blocks }]);
+    } catch {
+      setMessages((m) => [...m, { from: "concierge", blocks: [{ kind: "text", text: text.failed }] }]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // A phone panel covers the page, so it closes when a link leads elsewhere.
+  const leave = () => {
+    if (dialog.current?.matches(":modal")) dialog.current.close();
+  };
 
   const send = async (value: string, repeat = false) => {
     const message = value.trim().slice(0, MAX_MESSAGE);
@@ -78,6 +102,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
     setCriteria(emptyCriteria);
     setFailed(null);
     setAi(null);
+    setGuided(false);
     field.current?.focus();
   };
 
@@ -93,8 +118,8 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
       ref={dialog}
       lang={lang}
       aria-label={text.title}
-      onClose={onClose}
-      onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && dialog.current?.close()}
+      onClose={(e) => e.target === e.currentTarget && onClose()}
+      onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && (e.target as HTMLElement).closest("dialog") === dialog.current && dialog.current?.close()}
       className={`${khmer.variable} fixed inset-0 z-40 m-0 h-dvh max-h-none w-full max-w-none flex-col bg-ivory p-0 text-charcoal shadow-2xl shadow-black/30 open:flex sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(42rem,calc(100dvh-3rem))] sm:w-[25rem] sm:border sm:border-line`}
       style={{ fontFamily: "var(--font-manrope), var(--font-khmer), system-ui, sans-serif" }}
     >
@@ -129,7 +154,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
           message.from === "visitor" ? (
             <p key={i} className="mt-3 ml-auto w-fit max-w-[85%] bg-forest p-3 text-sm leading-6 break-words whitespace-pre-wrap text-ivory">{message.text}</p>
           ) : (
-            <Blocks key={i} blocks={message.blocks} criteria={criteria} lang={lang} onSend={send} />
+            <Blocks key={i} blocks={message.blocks} criteria={criteria} lang={lang} onSend={send} onNavigate={leave} />
           ),
         )}
         {busy && <p role="status" className="mt-3 w-fit border border-line bg-white px-3 py-2 text-sm text-stone"><span className="motion-safe:animate-pulse">{text.thinking}…</span></p>}
@@ -139,6 +164,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
             <button type="button" className="mt-1 min-h-11 font-semibold text-forest underline" onClick={() => send(failed, true)}>{text.retry}</button>
           </div>
         )}
+        {guided && <GuidedSearch lang={lang} onSearch={runGuided} />}
         <div ref={end} />
       </div>
 
@@ -165,7 +191,12 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
             <ArrowUp aria-hidden size={20} />
           </button>
         </div>
-        <p className="mt-1 flex items-center gap-1 px-1 text-xs text-stone"><SlidersHorizontal aria-hidden size={12} />{text.warning}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 px-1">
+          <button type="button" aria-expanded={guided} onClick={() => setGuided(!guided)} className="flex min-h-11 items-center gap-1.5 text-sm font-bold text-forest">
+            <SlidersHorizontal aria-hidden size={15} />{text.guided}
+          </button>
+          <p className="min-w-0 flex-1 text-right text-xs leading-4 text-stone">{text.warning}</p>
+        </div>
       </form>
     </dialog>
   );
