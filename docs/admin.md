@@ -18,6 +18,16 @@ A unit test walks the demo's imports and fails if it can reach the database, a s
 
 Screenshots show the demo's fictional data.
 
+## Interface design
+
+The dashboard has its own design system, separate from the public site.
+
+- **Scope:** everything is under the `.admin` class (`src/app/admin.css`), used only by `/admin` and `/demo/admin`. Inter is loaded there; the UrbanNest wordmark keeps its serif.
+- **Tokens:** canvas `#F8FAF9`, card `#FFFFFF`, primary `#20513D`, soft `#E8F2EC`, text `#17221C`, secondary `#66736C`, border `#E4E9E6`, control outline `#8A978F`, plus success, warning, danger and info pairs.
+- **Components:** `src/components/admin/` — `ui.tsx` (header, panel, stat, badge, table, empty state, pagination), `Filters`, `BarList`, `charts`, `InfoTip`, `RowMenu`, `Shell`.
+- **Charts:** daily or monthly counts as bars (Recharts); category comparisons as labelled bar lists, readable without a chart library or a mouse.
+- **Layout:** sidebar from 1024px, collapsible with tooltips and remembered; a drawer below that. Wide tables and the pipeline scroll inside their own boxes.
+
 ## Authentication and authorization
 
 - Supabase Auth with email and password. The session is held in `httpOnly` cookies and used only on the server.

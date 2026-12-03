@@ -229,6 +229,7 @@ Phase 5, run on 2026-12-03 against the **local** Supabase stack with fictional r
 | Unit tests (incl. metrics, CSV safety, listing validation, demo isolation) | 71 passed |
 | Database tests (incl. admin rights, listings, history, appointment rules) | 89 passed |
 | Browser tests (incl. sign-in, CRM flows, uploads, demo, mobile) | 94 passed |
+| Dashboard redesign: widths 1440, 1280, 1024, 768, 390 — overflow, console errors; axe at 1440 and 390 | No problems found |
 
 ### Production verification, 2026-12-03
 
