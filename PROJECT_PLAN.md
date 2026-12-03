@@ -45,7 +45,7 @@ Visual direction approved; these changes polish it.
 - [x] Idempotent seed of the 18 listings
 - [x] Repository reads from Supabase, with caching and error states
 - [x] Integration, security and outage tests against a local Supabase stack
-- [ ] Apply migrations and seed to a hosted project, then run `npm run db:verify` (needs the owner's credentials)
+- [x] Migrations and seed applied to a hosted project and verified with read-only checks
 
 ## Later phases (proposed, to be agreed before starting)
 

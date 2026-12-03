@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 3 has been verified against a local Supabase stack, not yet a hosted project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -128,7 +128,7 @@ tests/                unit/, integration/ and e2e/
 
 ## Test results
 
-Run on 2026-12-03 against the **local** Supabase stack. No hosted project has been tested.
+Run on 2026-12-03 against the **local** Supabase stack:
 
 | Check | Database used | Result |
 | --- | --- | --- |
@@ -140,6 +140,16 @@ Run on 2026-12-03 against the **local** Supabase stack. No hosted project has be
 | Production build | None needed | Pass |
 
 No test replaces the database with a mock.
+
+Run on 2026-12-03 against the **hosted** Supabase project, read-only:
+
+| Check | Result |
+| --- | --- |
+| `npm run db:verify`: listings readable, private tables and listing writes denied to anonymous visitors | 9 of 9 pass |
+| Retrieval, search, sorting, paging and related-listing integration tests | 35 passed |
+| Browser tests: discovery and dropdowns | 48 passed, 2 outage tests skipped |
+
+The seed, write-security, constraint and outage tests have run only locally, because they write data or need a local proxy.
 
 ## Screenshots
 
@@ -157,7 +167,7 @@ No test replaces the database with a mock.
 | --- | --- | --- |
 | 1 | Brand, design system and landing page | Done |
 | 2 | Property search, detail pages and favorites | Done |
-| 3 | Supabase and PostgreSQL: listings and security | Done locally; hosted setup pending |
+| 3 | Supabase and PostgreSQL: listings and security | Done |
 | 4 | Lead capture and Telegram notifications | Planned |
 | 5 | Gemini API: AI assistance | Optional |
 | 6 | Vercel deployment, SEO and audits | Planned |
@@ -186,7 +196,7 @@ Not deployed yet. On Vercel, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` f
 
 - Enquiry forms cannot send; no lead is captured.
 - Favorites live in one browser and do not sync between devices.
-- Not yet verified against a hosted Supabase project.
+- Free Supabase projects can be paused after a period of inactivity; the site then shows its error state until the project is resumed.
 - Listing content is fictional. Gallery interiors are reused across homes and do not depict one real property.
 - Search matches words in the name, district and city only, not descriptions.
 - Searches query the database on every request, with no rate limiting.
