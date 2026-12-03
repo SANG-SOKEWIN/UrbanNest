@@ -190,7 +190,11 @@ Architecture and interior photos come from Unsplash (Unsplash License). Location
 
 ## Deployment
 
-Not deployed yet. On Vercel, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for a hosted project whose migrations and seed have been applied. Do not add the secret key.
+Live demo: <https://urbannest-five.vercel.app>
+
+Deployed on Vercel from `main`. It needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for the Production environment, pointing at a Supabase project with the migrations and seed applied. Do not add the secret key.
+
+`vercel.json` runs server functions in Tokyo (`hnd1`), next to the database. Change it if the database is in another region.
 
 ## Known limitations
 
