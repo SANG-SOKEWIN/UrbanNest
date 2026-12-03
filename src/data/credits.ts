@@ -1,0 +1,50 @@
+const commons = "https://commons.wikimedia.org/wiki/";
+const cc = (v: string) => `https://creativecommons.org/licenses/${v}/`;
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}`;
+
+export const locationCredits = [
+  { place: "Phnom Penh", title: "Skyline of Phnom Penh", author: "Mao Piseth", license: "CC BY-SA 4.0", licenseUrl: cc("by-sa/4.0"), source: commons + "File:Skyline_of_Phnom_Penh.jpg" },
+  { place: "Siem Reap", title: "Angkor Wat Reflection (46810498612)", author: "Radek Kucharski", license: "CC BY 2.0", licenseUrl: cc("by/2.0"), source: commons + "File:Angkor_Wat_Reflection_(46810498612).jpg" },
+  { place: "Kampot", title: "Fishing Boats on the Kampot River - 2012", author: "Bolt9", license: "CC BY-SA 3.0", licenseUrl: cc("by-sa/3.0"), source: commons + "File:Fishing_Boats_on_the_Kampot_River_-_2012.JPG" },
+  { place: "Sihanoukville", title: "Sihanoukville - Prek Treng beach 01", author: "Dmitry Makeev", license: "CC BY-SA 4.0", licenseUrl: cc("by-sa/4.0"), source: commons + "File:Sihanoukville_-_Prek_Treng_beach_01.jpg" },
+];
+
+export const unsplashCredits = [
+  { file: "editorial/hero.jpg", source: unsplash("1600585154340-be6161a56a0c") },
+  { file: "editorial/about.jpg", source: unsplash("1600566753086-00f18fb6b3ea") },
+  { file: "editorial/cta.jpg", source: unsplash("1582268611958-ebfd161ef9cf") },
+  { file: "properties/tonle-bassac-villa.jpg", source: unsplash("1613490493576-7fde63acd811") },
+  { file: "properties/daun-penh-apartment.jpg", source: unsplash("1522708323590-d24dbb6b0267") },
+  { file: "properties/sihanoukville-gulf-villa.jpg", source: unsplash("1580587771525-78b9dba3b914") },
+  { file: "properties/siem-reap-pool-house.jpg", source: unsplash("1512917774080-9991f1c4c750") },
+  { file: "properties/tuol-kork-townhouse.jpg", source: unsplash("1600047509807-ba8f99d2cdde") },
+  { file: "properties/kampot-river-house.jpg", source: unsplash("1564013799919-ab600027ffc6") },
+  { file: "properties/koh-pich-skyline-apartment.jpg", source: unsplash("1560448204-e02f11c3d0e2") },
+  { file: "properties/toul-tompoung-studio-flat.jpg", source: unsplash("1502672260266-1c1ef2d93688") },
+  { file: "properties/bkk1-herringbone-apartment.jpg", source: unsplash("1493809842364-78817add7ffb") },
+  { file: "properties/chroy-changvar-loft.jpg", source: unsplash("1554995207-c18c203602cb") },
+  { file: "properties/sen-sok-courtyard-house.jpg", source: unsplash("1600607688969-a5bfcd646154") },
+  { file: "properties/wat-bo-garden-apartment.jpg", source: unsplash("1618221195710-dd6b41faaea6") },
+  { file: "properties/sala-kamreuk-villa.jpg", source: unsplash("1613977257363-707ba9348227") },
+  { file: "properties/slor-kram-white-house.jpg", source: unsplash("1523217582562-09d0def993a6") },
+  { file: "properties/kampot-old-town-apartment.jpg", source: unsplash("1586023492125-27b2c045efd7") },
+  { file: "properties/teuk-chhou-timber-house.jpg", source: unsplash("1600585154526-990dced4db0d") },
+  { file: "properties/otres-deck-house.jpg", source: unsplash("1575517111478-7f6afd0973db") },
+  { file: "properties/victory-hill-townhouse.jpg", source: unsplash("1600047509358-9dc75507daeb") },
+  { file: "gallery/living-arched.jpg", source: unsplash("1600210491892-03d54c0aaf87") },
+  { file: "gallery/living-dining.jpg", source: unsplash("1560185007-cde436f6a4d0") },
+  { file: "gallery/living-terrace.jpg", source: unsplash("1600573472550-8090b5e0745e") },
+  { file: "gallery/living-timber.jpg", source: unsplash("1600607687939-ce8a6c25118c") },
+  { file: "gallery/living-gallery-wall.jpg", source: unsplash("1600210492486-724fe5c67fb0") },
+  { file: "gallery/kitchen-marble.jpg", source: unsplash("1600566752229-250ed79470f8") },
+  { file: "gallery/kitchen-oak.jpg", source: unsplash("1600585152220-90363fe7e115") },
+  { file: "gallery/kitchen-classic.jpg", source: unsplash("1556912173-3bb406ef7e77") },
+  { file: "gallery/kitchen-island.jpg", source: unsplash("1600607686527-6fb886090705") },
+  { file: "gallery/bedroom-terracotta.jpg", source: unsplash("1540518614846-7eded433c457") },
+  { file: "gallery/bedroom-white.jpg", source: unsplash("1600607687644-c7171b42498f") },
+  { file: "gallery/bedroom-garden.jpg", source: unsplash("1600573472591-ee6b68d14c68") },
+  { file: "gallery/bedroom-dark.jpg", source: unsplash("1616594039964-ae9021a400a0") },
+  { file: "gallery/bathroom-stone.jpg", source: unsplash("1600566752355-35792bedcfea") },
+  { file: "gallery/bathroom-timber.jpg", source: unsplash("1584622650111-993a426fbf0a") },
+  { file: "gallery/bathroom-plants.jpg", source: unsplash("1552321554-5fefe8c9ef14") },
+];
