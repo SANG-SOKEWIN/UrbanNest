@@ -38,6 +38,13 @@ async function main() {
   const remove = await db.from("properties").delete().eq("id", "UN-0");
   report("anonymous cannot delete listings", remove.error?.code === DENIED);
 
+  // Phase 4. Anonymous calls are refused before the function runs, so nothing changes.
+  const nobody = "00000000-0000-0000-0000-000000000000";
+  const claim = await db.rpc("claim_notification", { p_id: nobody });
+  report("anonymous cannot call enquiry functions", claim.error?.code === DENIED, claim.error?.code ?? "");
+  const limits = await db.from("rate_limits").select("bucket").limit(1);
+  report("anonymous cannot read rate_limits", limits.error?.code === DENIED, limits.error?.code ?? "");
+
   if (failures) process.exitCode = 1;
 }
 
