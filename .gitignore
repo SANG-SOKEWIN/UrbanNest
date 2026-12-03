@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Next.js and build output
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment variables and keys (commit only .env.example)
+.env*
+!.env.example
+*.pem
+*.key
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editors, tools and operating system
+.vscode/
+.idea/
+.claude/settings.local.json
+CLAUDE.local.md
+.DS_Store
+Thumbs.db
