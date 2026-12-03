@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: "Leads" };
 
 export default async function Page({ searchParams }: PageProps<"/admin/leads">) {
   const data = await loadDataset(await requireAdmin());
-  return <Leads data={data} base="/admin" params={toParams(await searchParams)} />;
+  return <Leads data={data} base="/admin" params={toParams(await searchParams)} canExport />;
 }
