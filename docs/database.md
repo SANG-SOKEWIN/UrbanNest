@@ -77,12 +77,19 @@ erDiagram
         text source
         lead_status status
         uuid assigned_agent_id FK
+        text reference UK
+        lead_kind kind
+        text topic
+        text preferred_contact
+        uuid submission_key UK
+        timestamptz consented_at
     }
     viewing_requests {
         uuid id PK
         uuid lead_id FK
         text property_id FK
         date preferred_date
+        time preferred_time
         viewing_status status
         text notes
     }
@@ -91,10 +98,18 @@ erDiagram
         uuid lead_id FK
         uuid viewing_request_id FK
         text channel
+        text notification_type
         notification_status status
+        smallint attempt_count
+        timestamptz claimed_at
         jsonb payload
         text error
         timestamptz attempted_at
+    }
+    rate_limits {
+        text bucket PK
+        timestamptz window_start PK
+        int hits
     }
 ```
 
@@ -109,8 +124,17 @@ value actually changes.
 - Deleting a listing removes its images and amenity links. A listing with viewing requests
   cannot be deleted; archive it instead.
 
-`leads`, `viewing_requests`, `agent_profiles` and `notification_logs` are prepared for later
-phases. The website does not write to them.
+`leads`, `viewing_requests` and `notification_logs` are written by the enquiry forms (tester
+submissions only). `agent_profiles` is still unused.
+
+## Phase 4 changes (`20261204090000_enquiries.sql`)
+
+- New lead fields, one viewing request per lead, one notification per lead, type and channel.
+- `viewing_status` value `requested` renamed to `pending`.
+- `rate_limits` table.
+- Functions, executable only by `service_role`: `submit_enquiry` (one transaction, idempotent),
+  `claim_notification`, `hit_rate_limit`, `purge_expired_enquiries`.
+- Daily `pg_cron` job deleting enquiries older than 30 days.
 
 ## Security
 
@@ -125,8 +149,9 @@ phases. The website does not write to them.
 - "Admin" means `app_metadata.role = "admin"` in the user's token. Only the secret key can
   set it. There is no sign-in page yet.
 - The website uses the publishable key, on the server only. The secret key bypasses Row Level
-  Security and is used only by the seed script and database tests.
-- Lead submission is not open to anyone yet. Phase 4 needs to add a server-side path for it.
+  Security; the server uses it only for tester enquiries and their notifications.
+- Visitors cannot insert leads directly. The server calls `submit_enquiry` with the secret key
+  after validating the request and the tester access code.
 
 ## Local database (Docker)
 

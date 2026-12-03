@@ -38,7 +38,7 @@ Visual direction approved; these changes polish it.
 - [x] Enquiry forms, with sending clearly unavailable
 - [x] Unit and browser tests
 
-## Phase 3: Database and backend (awaiting review)
+## Phase 3: Database and backend (complete)
 
 - [x] Schema for listings, images, amenities, leads, viewings, agents and notification logs
 - [x] Row Level Security and privileges, with admin policies ready
@@ -47,15 +47,21 @@ Visual direction approved; these changes polish it.
 - [x] Integration, security and outage tests against a local Supabase stack
 - [x] Migrations and seed applied to a hosted project and verified with read-only checks
 
-## Later phases (proposed, to be agreed before starting)
+## Phase 4 and later
 
-### Phase 4: Lead capture and automation (Telegram Bot API)
-- Enable the existing enquiry forms with server-side validation, rate limiting and spam protection
-- Save leads and viewing requests
-- Notify the sales channel of new leads from a server route
-- Lead status tracking, with authentication for any staff view
+### Phase 4: Lead capture and automation (awaiting review)
+- [x] Enquiry, consultation and viewing forms with validation and confirmation
+- [x] Demo mode for the public; access code for authorised testing
+- [x] Transactional, idempotent storage with rate limiting and 30-day retention
+- [x] Telegram alerts with delivery logs and protected retry
+- [x] Tests with a stand-in for Telegram
+- [ ] Owner configures a bot; one approved end-to-end test
+- [ ] Apply the migration to the hosted database and enable testing on Vercel
 
-### Phase 5: AI assistance (optional, Gemini API)
+### Phase 5: Administration dashboard
+- Sign-in for staff, enquiry list and status changes, retrying failed alerts
+
+### Later: AI assistance (optional, Gemini API)
 - Natural-language property search or drafted lead replies
 - Check current free-tier limits first
 
