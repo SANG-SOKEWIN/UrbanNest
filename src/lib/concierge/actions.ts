@@ -1,14 +1,20 @@
 "use server";
 
+import { headers } from "next/headers";
 import { catalogue } from "@/lib/concierge/catalogue";
-import { detectLang, parseMessage } from "@/lib/concierge/parse";
-import { answer } from "@/lib/concierge/recommend";
-import { MAX_MESSAGE, type AskInput, type Turn } from "@/lib/concierge/types";
-import { cleanCriteria } from "@/lib/concierge/understanding";
+import { aiConfig } from "@/lib/concierge/config";
+import { regionAllowed } from "@/lib/concierge/guard";
+import { respond } from "@/lib/concierge/service";
+import type { AskInput } from "@/lib/concierge/types";
 
-export async function askConcierge(input: AskInput): Promise<Turn> {
-  const message = String(input?.message ?? "").slice(0, MAX_MESSAGE).trim();
-  const lang = input?.lang === "km" || input?.lang === "en" ? input.lang : detectLang(message);
-  const result = await answer(cleanCriteria(input?.criteria), parseMessage(message), lang, catalogue);
-  return { ...result, lang, ai: { mode: "basic", reason: "off" } };
+/** A public endpoint: everything in `input` is untrusted and checked in the service. */
+export async function askConcierge(input: AskInput) {
+  const requestHeaders = await headers();
+  return respond(input, {
+    catalogue,
+    config: aiConfig(),
+    regionAllowed: regionAllowed(requestHeaders.get("x-vercel-ip-country"), Boolean(process.env.VERCEL)),
+    // No budget exists until usage limits are in place.
+    consume: async () => false,
+  });
 }
