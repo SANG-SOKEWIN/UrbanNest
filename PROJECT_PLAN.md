@@ -69,14 +69,21 @@ Visual direction approved; these changes polish it.
 - [x] Dashboard redesign
 - [x] Hosted migrations applied, administrator created, deployed; core lead and appointment flow verified
 
-### Later: AI assistance (optional, Gemini API)
-- Natural-language property search or drafted lead replies
-- Check current free-tier limits first
+### Phase 6: Bilingual AI property concierge (awaiting review)
+Brief: [docs/phase6-brief.md](docs/phase6-brief.md).
+- [x] 6A Chat interface
+- [x] 6B Qualification and database retrieval
+- [x] 6C Gemini integration and bilingual replies
+- [x] 6D Guided search and links to favorites and enquiry forms
+- [x] 6E Usage limits, consent, privacy and tests
+- [ ] Owner review, including Khmer wording
+- [ ] Owner configures a free API key; approved live English and Khmer tests
+- [ ] Hosted migration and deployment, after approval
 
-### Phase 6: Release
-- Vercel deployment, SEO metadata, social preview image
+### Phase 7: Final audit
+- SEO metadata and social preview image
 - Accessibility and performance audit
-- Automated tests for lead capture
+- Security and deployment review
 
 ## Principles
 
