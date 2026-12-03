@@ -147,7 +147,7 @@ npm run db:stop
    ```bash
    npx supabase login
    npx supabase link --project-ref <your-project-ref>
-   npx supabase db push
+   npx supabase db push --remote   # without --remote this targets the local database
    ```
 
 4. Load and check the data:
@@ -157,7 +157,9 @@ npm run db:stop
    npm run db:verify
    ```
 
-Do not run `supabase db reset --linked`: it erases the hosted database. `npm run test:db`
+Do not run `supabase db reset --remote`: it erases the hosted database. While `.env.local`
+points to a hosted project, do not use `npm run db:reset`: it resets the local database but
+seeds the hosted one. `npm run test:db`
 creates and deletes rows and users, so it refuses non-local databases by default.
 
 ## Seeding
