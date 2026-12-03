@@ -165,3 +165,15 @@ export async function getLocationCounts(db: DatabaseClient) {
   );
   return Object.fromEntries(entries) as Record<Location, number>;
 }
+
+/** Amenity and feature wording of published listings, keyed by id. */
+export async function getAmenityText(db: DatabaseClient, ids: string[]) {
+  if (ids.length === 0) return new Map<string, string[]>();
+  const result = await db
+    .from("properties")
+    .select("id, features, amenities:property_amenities(amenity:amenities(name))")
+    .eq("publication_status", "published")
+    .in("id", ids);
+  const rows = check(result, "amenities") ?? [];
+  return new Map(rows.map((row) => [row.id, [...row.features, ...row.amenities.map((link) => link.amenity.name)]]));
+}
