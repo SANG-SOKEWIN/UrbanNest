@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./admin.css";
 
 /* Design tokens */
 @theme {
@@ -11,6 +12,27 @@
   --color-forest-deep: #142a20;
   --color-brass: #a8895a;
   --spacing-header: 5.5rem;
+}
+
+/* Dashboard token names. Their values are set only inside `.admin` (see admin.css). */
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-card: var(--color-card);
+  --color-primary: var(--color-primary);
+  --color-primary-strong: var(--color-primary-strong);
+  --color-soft: var(--color-soft);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+  --color-control: var(--color-control);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-info: var(--color-info);
+  --color-info-soft: var(--color-info-soft);
 }
 
 @theme inline {

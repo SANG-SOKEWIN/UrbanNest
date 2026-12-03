@@ -29,9 +29,11 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: `http://localhost:${port}`, channel: "chrome" },
   projects: [
-    { name: "desktop", use: { viewport: { width: 1440, height: 900 } }, testIgnore: /database-failure/ },
-    { name: "tablet", use: { viewport: { width: 820, height: 1180 }, hasTouch: true }, testIgnore: /database-failure/ },
-    { name: "mobile", use: { ...devices["Pixel 7"], channel: "chrome" }, testIgnore: /database-failure/ },
+    { name: "desktop", use: { viewport: { width: 1440, height: 900 } }, testIgnore: /database-failure|admin/ },
+    { name: "tablet", use: { viewport: { width: 820, height: 1180 }, hasTouch: true }, testIgnore: /database-failure|admin/ },
+    { name: "mobile", use: { ...devices["Pixel 7"], channel: "chrome" }, testIgnore: /database-failure|admin/ },
+    // Dashboard tests change listings, so they run after the public tests, one at a time.
+    { name: "admin", testMatch: /admin.*\.spec\.ts/, dependencies: ["desktop", "tablet", "mobile"], fullyParallel: false, use: { viewport: { width: 1440, height: 900 } } },
     { name: "database-failure", testMatch: /database-failure/, use: { baseURL: `http://localhost:${failurePort}` } },
   ],
   webServer: [

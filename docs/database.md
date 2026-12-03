@@ -197,3 +197,21 @@ creates no duplicates. It does reset those 18 listings to the seeded values, ove
 
 Add a new file with `npx supabase migration new <name>`; never edit an applied migration. Then
 run `npm run db:reset`, `npm run db:types` and `npm run test:db`.
+
+## Phase 5 changes (`20261205…` migrations)
+
+All additive except the rename of the unused lead stage `qualified` to `negotiating`.
+
+- `lead_status`: new, contacted, viewing_scheduled, negotiating, closed, lost.
+- `lead_events` (new): append-only history. Triggers record creation, stage, assignment and appointment changes; administrators may add notes and contacts under their own name.
+- `viewing_requests`: `scheduled_date`, `scheduled_time`, `agent_id`; exclusion constraints against double booking; a trigger enforcing allowed changes.
+- `properties`: generated ids (`UN-5001` onwards); delete privilege removed from signed-in users.
+- Functions: `save_property`, `set_publication`, `current_agent_id`; `is_admin` now also requires an active profile.
+- Storage bucket `property-images`: public read, administrator write, 4 MB, JPEG, PNG or WebP.
+
+```mermaid
+erDiagram
+    leads ||--o{ lead_events : "has history"
+    agent_profiles |o--o{ lead_events : "acted"
+    agent_profiles |o--o{ viewing_requests : "attends"
+```

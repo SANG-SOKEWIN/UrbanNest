@@ -33,6 +33,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"lead_events": {
+                  Row: {
+                    "actor_id": string | null,"body": string,"created_at": string,"id": string,"lead_id": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"body": string,"created_at"?: string,"id"?: string,"lead_id": string,"type": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"lead_id"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "agent_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_events_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"leads": {
                   Row: {
                     "assigned_agent_id": string | null,"consented_at": string,"created_at": string,"email": string | null,"full_name": string,"id": string,"kind": Database["public"]['Enums']["lead_kind"],"message": string | null,"phone": string,"preferred_contact": string,"property_id": string | null,"reference": string,"source": string,"status": Database["public"]['Enums']["lead_status"],"submission_key": string,"topic": string | null,"updated_at": string
@@ -91,7 +117,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "agent_id"?: string | null,"area_sqm": number,"availability"?: Database["public"]['Enums']["availability_status"],"bathrooms": number,"bedrooms": number,"created_at"?: string,"description"?: (string)[],"district": string,"features"?: (string)[],"id": string,"is_featured"?: boolean,"listed_on"?: string,"location": string,"monthly_rent"?: number | null,"price"?: never,"publication_status"?: Database["public"]['Enums']["publication_status"],"purpose": Database["public"]['Enums']["listing_purpose"],"sale_price"?: number | null,"search_text"?: never,"slug": string,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string
+                    "agent_id"?: string | null,"area_sqm": number,"availability"?: Database["public"]['Enums']["availability_status"],"bathrooms": number,"bedrooms": number,"created_at"?: string,"description"?: (string)[],"district": string,"features"?: (string)[],"id"?: string,"is_featured"?: boolean,"listed_on"?: string,"location": string,"monthly_rent"?: number | null,"price"?: never,"publication_status"?: Database["public"]['Enums']["publication_status"],"purpose": Database["public"]['Enums']["listing_purpose"],"sale_price"?: number | null,"search_text"?: never,"slug": string,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string
                   }
                   Update: {
                     "agent_id"?: string | null,"area_sqm"?: number,"availability"?: Database["public"]['Enums']["availability_status"],"bathrooms"?: number,"bedrooms"?: number,"created_at"?: string,"description"?: (string)[],"district"?: string,"features"?: (string)[],"id"?: string,"is_featured"?: boolean,"listed_on"?: string,"location"?: string,"monthly_rent"?: number | null,"price"?: never,"publication_status"?: Database["public"]['Enums']["publication_status"],"purpose"?: Database["public"]['Enums']["listing_purpose"],"sale_price"?: number | null,"search_text"?: never,"slug"?: string,"title"?: string,"type"?: Database["public"]['Enums']["property_type"],"updated_at"?: string
@@ -167,17 +193,23 @@ isOneToOne: false
                   ]
                 },"viewing_requests": {
                   Row: {
-                    "created_at": string,"id": string,"lead_id": string,"notes": string | null,"preferred_date": string,"preferred_time": string,"property_id": string,"status": Database["public"]['Enums']["viewing_status"],"updated_at": string
+                    "agent_id": string | null,"created_at": string,"id": string,"lead_id": string,"notes": string | null,"preferred_date": string,"preferred_time": string,"property_id": string,"scheduled_date": string | null,"scheduled_time": string | null,"status": Database["public"]['Enums']["viewing_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"lead_id": string,"notes"?: string | null,"preferred_date": string,"preferred_time": string,"property_id": string,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
+                    "agent_id"?: string | null,"created_at"?: string,"id"?: string,"lead_id": string,"notes"?: string | null,"preferred_date": string,"preferred_time": string,"property_id": string,"scheduled_date"?: string | null,"scheduled_time"?: string | null,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"lead_id"?: string,"notes"?: string | null,"preferred_date"?: string,"preferred_time"?: string,"property_id"?: string,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
+                    "agent_id"?: string | null,"created_at"?: string,"id"?: string,"lead_id"?: string,"notes"?: string | null,"preferred_date"?: string,"preferred_time"?: string,"property_id"?: string,"scheduled_date"?: string | null,"scheduled_time"?: string | null,"status"?: Database["public"]['Enums']["viewing_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "viewing_requests_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "agent_profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "viewing_requests_lead_id_fkey"
       columns: ["lead_id"]
 isOneToOne: true
@@ -201,6 +233,9 @@ isOneToOne: false
 { Args: { "p_id": string,"p_max_attempts"?: number }; Returns: {
               "kind": Database["public"]['Enums']["lead_kind"],"preferred_date": string,"preferred_time": string,"property_title": string,"reference": string,"status": string,"submitted_at": string
             }[]
+                           },
+"current_agent_id":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "hit_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
@@ -246,6 +281,12 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"save_property":
+{ Args: { "p": Json }; Returns: string
+                           },
+"set_publication":
+{ Args: { "p_id": string,"p_status": Database["public"]['Enums']["publication_status"] }; Returns: undefined
+                           },
 "submit_enquiry":
 { Args: { "p_email"?: string,"p_full_name": string,"p_kind": Database["public"]['Enums']["lead_kind"],"p_message"?: string,"p_phone": string,"p_preferred_contact": string,"p_preferred_date"?: string,"p_preferred_time"?: string,"p_property_id"?: string,"p_submission_key": string,"p_topic"?: string }; Returns: {
               "duplicate": boolean,"notification_id": string,"reference": string
@@ -253,7 +294,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "availability_status": "available"|"under_offer"|"unavailable","lead_kind": "property"|"consultation"|"viewing","lead_status": "new"|"contacted"|"qualified"|"closed","listing_purpose": "sale"|"rent","notification_status": "pending"|"sent"|"failed","property_type": "Villa"|"Apartment"|"Townhouse"|"House","publication_status": "draft"|"published"|"archived","viewing_status": "pending"|"confirmed"|"completed"|"cancelled"
+            "availability_status": "available"|"under_offer"|"unavailable","lead_kind": "property"|"consultation"|"viewing","lead_status": "new"|"contacted"|"viewing_scheduled"|"negotiating"|"closed"|"lost","listing_purpose": "sale"|"rent","notification_status": "pending"|"sent"|"failed","property_type": "Villa"|"Apartment"|"Townhouse"|"House","publication_status": "draft"|"published"|"archived","viewing_status": "pending"|"confirmed"|"completed"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -369,7 +410,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "availability_status": ["available", "under_offer", "unavailable"],"lead_kind": ["property", "consultation", "viewing"],"lead_status": ["new", "contacted", "qualified", "closed"],"listing_purpose": ["sale", "rent"],"notification_status": ["pending", "sent", "failed"],"property_type": ["Villa", "Apartment", "Townhouse", "House"],"publication_status": ["draft", "published", "archived"],"viewing_status": ["pending", "confirmed", "completed", "cancelled"]
+            "availability_status": ["available", "under_offer", "unavailable"],"lead_kind": ["property", "consultation", "viewing"],"lead_status": ["new", "contacted", "viewing_scheduled", "negotiating", "closed", "lost"],"listing_purpose": ["sale", "rent"],"notification_status": ["pending", "sent", "failed"],"property_type": ["Villa", "Apartment", "Townhouse", "House"],"publication_status": ["draft", "published", "archived"],"viewing_status": ["pending", "confirmed", "completed", "cancelled"]
           }
         }
 } as const

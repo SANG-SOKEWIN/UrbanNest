@@ -18,7 +18,7 @@ import {
 type Row = Database["public"]["Tables"]["properties"]["Row"];
 
 const SUMMARY =
-  "id, slug, title, district, location, type, purpose, price, bedrooms, bathrooms, area_sqm, availability, images:property_images(path, alt, position)";
+  "id, slug, title, district, location, type, purpose, price, bedrooms, bathrooms, area_sqm, availability, images:property_images!inner(path, alt, position)";
 
 const DETAIL = `${SUMMARY}, description, features, is_featured, listed_on, amenities:property_amenities(position, amenity:amenities(name))`;
 

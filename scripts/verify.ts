@@ -45,6 +45,15 @@ async function main() {
   const limits = await db.from("rate_limits").select("bucket").limit(1);
   report("anonymous cannot read rate_limits", limits.error?.code === DENIED, limits.error?.code ?? "");
 
+  // Phase 5. All refused for anonymous callers, so nothing changes.
+  const events = await db.from("lead_events").select("id").limit(1);
+  report("anonymous cannot read lead history", events.error?.code === DENIED, events.error?.code ?? "");
+  const save = await db.rpc("save_property", { p: {} });
+  report("anonymous cannot save listings", save.error?.code === DENIED, save.error?.code ?? "");
+  const publish = await db.rpc("set_publication", { p_id: "UN-0", p_status: "archived" });
+  report("anonymous cannot change publication", publish.error?.code === DENIED, publish.error?.code ?? "");
+  report("anonymous is not an administrator", (await db.rpc("is_admin")).data === false);
+
   if (failures) process.exitCode = 1;
 }
 

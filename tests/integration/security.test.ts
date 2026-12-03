@@ -29,6 +29,8 @@ async function signedIn(role?: "admin") {
   const { data, error } = await service.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: role ? { role } : {} });
   if (error) throw error;
   userIds.push(data.user.id);
+  // Administrators also need an active profile.
+  if (role) ok(await service.from("agent_profiles").insert({ user_id: data.user.id, email, full_name: "RLS Test Admin" }));
   const client = anonClient();
   const session = await client.auth.signInWithPassword({ email, password });
   if (session.error) throw session.error;
@@ -52,6 +54,7 @@ afterAll(async () => {
   await service.from("leads").delete().eq("id", leadId);
   await service.from("properties").delete().eq("id", draft.id);
   await service.from("amenities").delete().eq("id", amenityId);
+  await service.from("agent_profiles").delete().like("email", "rls-%@urbannest.example");
   for (const id of userIds) await service.auth.admin.deleteUser(id);
 });
 
@@ -93,7 +96,8 @@ describe("signed-in users without the admin role", () => {
     for (const table of PRIVATE) expect((await user.from(table).select("*")).data, table).toEqual([]);
     expect((await user.from("properties").select("id").eq("id", draft.id)).data).toEqual([]);
     expect((await user.from("properties").update({ title: "Hacked" }).eq("id", "UN-1042").select()).data).toEqual([]);
-    expect((await user.from("properties").delete().eq("id", "UN-1042").select()).data).toEqual([]);
+    // Listings are archived, never deleted: no signed-in role has the privilege.
+    expect((await user.from("properties").delete().eq("id", "UN-1042")).error?.code).toBe(DENIED);
     expect((await user.from("properties").insert({ ...draft, id: "UN-999003", slug: "y" })).error?.code).toBe(DENIED);
   });
 });
