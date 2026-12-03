@@ -6,13 +6,14 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page) and 2 (property discovery) are complete. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 3 has been verified against a local Supabase stack, not yet a hosted project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
 ## Features
 
 - Editorial landing page, responsive from mobile to desktop
+- Listings stored in Supabase (PostgreSQL) with Row Level Security
 - 18 demonstration listings across Phnom Penh, Siem Reap, Kampot and Sihanoukville
 - Search by name or location; filters for buy or rent, location, type, price, bedrooms and bathrooms
 - Sorting by featured, price or newest, with "load more" paging
@@ -27,9 +28,9 @@ Phases 1 (landing page) and 2 (property discovery) are complete. See [PROJECT_PL
 
 | Route | Content | Rendering |
 | --- | --- | --- |
-| `/` | Landing page | Static |
+| `/` | Landing page | Server, per request |
 | `/properties` | Search, filters, sorting | Server, per request |
-| `/properties/[slug]` | Property detail; unknown slugs return 404 | Static |
+| `/properties/[slug]` | Property detail; unknown slugs return 404 | Server, per request |
 | `/favorites` | Saved homes | Static shell, filled in the browser |
 | `/credits` | Image attribution | Static |
 
@@ -42,38 +43,63 @@ Sale prices and monthly rents are never compared. `min` and `max` apply only wit
 ## Data architecture
 
 ```
-src/data/properties.ts            mock records (the only copy of the data)
-src/lib/properties/repository.ts  async access layer; the only reader of that file
-src/lib/search.ts                 pure URL parsing, filtering and sorting
-src/types/property.ts             Property and PropertySummary
+Browser ──> Next.js server ──(publishable key)──> Supabase API ──> PostgreSQL + RLS
 ```
 
-Pages call the repository, never the data file. To move to Supabase, rewrite the repository functions as queries that return the same types; `searchProperties` then does its filtering and paging in the database. The favorites page currently receives all summaries and would instead fetch the saved ids.
+| File | Role |
+| --- | --- |
+| `src/lib/properties/repository.ts` | The application's entry point; server-only; caching |
+| `src/lib/properties/queries.ts` | Typed queries and row mapping |
+| `src/lib/properties/actions.ts` | Server Action that looks up saved homes |
+| `src/lib/supabase/` | Client creation and environment variables |
+| `src/types/database.ts` | Generated from the schema (`npm run db:types`) |
+| `src/lib/search.ts` | URL parameter parsing |
 
-`tests/unit/search.test.ts` also reads the data file directly and would need fixtures at that point.
+- Search, filtering, sorting, counting and paging run in the database. Related homes use the `related_properties` SQL function.
+- Featured homes, detail pages, related homes and location counts are cached for 60 seconds. Searches and favorites are always live. A change in the database can take about a minute to appear.
+- There is no fallback to mock data. A failed request shows an error with "Try again". A cached result may still be served for a while during an outage.
+- No browser-side Supabase client exists, because nothing needs one yet.
+
+Schema, diagram, security policies and setup are in [docs/database.md](docs/database.md).
 
 ## Stack
 
-Next.js (App Router), TypeScript, Tailwind CSS v4, Lucide icons. Vitest and Playwright for tests.
+Next.js (App Router), TypeScript, Tailwind CSS v4, Lucide icons, Supabase (PostgreSQL). Vitest and Playwright for tests.
 
 ## Getting started
 
-Requires Node.js 20.9 or later.
+Requires Node.js 20.9 or later and a Supabase database: either a free hosted project or the local stack (needs Docker).
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env.local   # then fill in the values
+npm run db:start             # local stack only; `npx supabase status` shows its keys
+npm run db:reset             # local only: apply migrations and seed
+npm run dev                  # http://localhost:3000
 ```
+
+For a hosted project, follow [docs/database.md](docs/database.md#hosted-supabase-project) instead of the `db:start` and `db:reset` steps.
+
+### Environment variables
+
+| Variable | Used by | Secret |
+| --- | --- | --- |
+| `SUPABASE_URL` | Website, scripts, tests | No |
+| `SUPABASE_PUBLISHABLE_KEY` | Website, `db:verify`, tests | Limited by Row Level Security |
+| `SUPABASE_SECRET_KEY` | Seed script and database tests only | **Yes**: bypasses all policies |
+
+`.env.local` is ignored by Git.
 
 | Command | Purpose |
 | --- | --- |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Route type generation and `tsc` |
-| `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Browser tests; builds, then serves on port 3100. Needs Google Chrome |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run check` | Lint, type check, unit and browser tests (includes a build) |
+| `npm test` | Unit tests; no database needed |
+| `npm run test:db` | Integration tests against a local Supabase database |
+| `npm run test:e2e` | Production build, then browser tests. Needs Google Chrome and the database |
+| `npm run check` | All of the above |
+| `npm run build` / `npm start` | Build and serve |
+| `npm run db:seed` / `db:verify` | Load the listings / read-only health check |
 
 The first build downloads the fonts from Google Fonts, so it needs a network connection.
 
@@ -91,21 +117,29 @@ src/
     property/         Property card, homepage search panel
     sections/         Landing page sections
     ui/               Button, dialog, select, section heading, wordmark
-  data/               Mock listings and page content
+  data/               Page content and image credits
   hooks/              Active-section tracking
   lib/                Repository, search, favorites, formatting
-  types/              Domain types
-tests/                unit/ and e2e/
+  types/              Domain and database types
+scripts/              Seed, verify and seed data
+supabase/             Local stack config and SQL migrations
+tests/                unit/, integration/ and e2e/
 ```
 
 ## Test results
 
-| Check | Result |
-| --- | --- |
-| ESLint and type check | Pass |
-| Unit tests | 22 passed |
-| Browser tests (Chrome at desktop, tablet and mobile sizes) | 48 passed |
-| Production build | Pass |
+Run on 2026-12-03 against the **local** Supabase stack. No hosted project has been tested.
+
+| Check | Database used | Result |
+| --- | --- | --- |
+| ESLint and type check | None | Pass |
+| Unit tests | None; failure cases point a real client at a closed port | 17 passed |
+| Integration tests: retrieval, seed, search, paging, related, security, constraints | Real local Supabase | 49 passed |
+| Browser tests: discovery and dropdowns | Real local Supabase | 48 passed |
+| Browser tests: outage and recovery | Real local Supabase behind a proxy that simulates the outage | 2 passed |
+| Production build | None needed | Pass |
+
+No test replaces the database with a mock.
 
 ## Screenshots
 
@@ -123,8 +157,8 @@ tests/                unit/ and e2e/
 | --- | --- | --- |
 | 1 | Brand, design system and landing page | Done |
 | 2 | Property search, detail pages and favorites | Done |
-| 3 | Supabase and PostgreSQL: listings and lead capture | Planned |
-| 4 | Telegram Bot API: lead notifications | Planned |
+| 3 | Supabase and PostgreSQL: listings and security | Done locally; hosted setup pending |
+| 4 | Lead capture and Telegram notifications | Planned |
 | 5 | Gemini API: AI assistance | Optional |
 | 6 | Vercel deployment, SEO and audits | Planned |
 
@@ -146,14 +180,17 @@ Architecture and interior photos come from Unsplash (Unsplash License). Location
 
 ## Deployment
 
-The app needs no environment variables. Import the repository into Vercel and use the default Next.js settings.
+Not deployed yet. On Vercel, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for a hosted project whose migrations and seed have been applied. Do not add the secret key.
 
 ## Known limitations
 
 - Enquiry forms cannot send; no lead is captured.
 - Favorites live in one browser and do not sync between devices.
-- Listings are local mock data. Gallery interiors are reused across homes and do not depict one real property.
+- Not yet verified against a hosted Supabase project.
+- Listing content is fictional. Gallery interiors are reused across homes and do not depict one real property.
 - Search matches words in the name, district and city only, not descriptions.
-- A filtered URL is rendered on the server per request; the data set is small enough that there is no caching.
+- Searches query the database on every request, with no rate limiting.
+- During an outage the listings page answers with HTTP 200 and shows the error, because its loading state has already started streaming.
+- Images are still files in `public/`; the database stores their paths.
 - Tested in Chrome only, using emulated viewport sizes. Safari, Firefox, physical devices and screen readers are untested.
 - No load-speed (Lighthouse) audit has been run.

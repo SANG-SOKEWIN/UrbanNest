@@ -1,0 +1,172 @@
+# Database
+
+PostgreSQL on Supabase. The schema is defined only by the SQL files in
+[`supabase/migrations`](../supabase/migrations).
+
+## Entity relationship diagram
+
+```mermaid
+erDiagram
+    agent_profiles |o--o{ properties : manages
+    agent_profiles |o--o{ leads : "is assigned"
+    properties ||--o{ property_images : has
+    properties ||--o{ property_amenities : has
+    amenities ||--o{ property_amenities : "appears in"
+    properties |o--o{ leads : "is about"
+    properties ||--o{ viewing_requests : receives
+    leads ||--o{ viewing_requests : makes
+    leads |o--o{ notification_logs : triggers
+    viewing_requests |o--o{ notification_logs : triggers
+
+    properties {
+        text id PK
+        text slug UK
+        text title
+        text district
+        text location
+        property_type type
+        listing_purpose purpose
+        int sale_price "sale only"
+        int monthly_rent "rent only"
+        int price "generated"
+        smallint bedrooms
+        smallint bathrooms
+        int area_sqm
+        text_array description
+        text_array features
+        bool is_featured
+        availability_status availability
+        publication_status publication_status
+        date listed_on
+        uuid agent_id FK
+        text search_text "generated"
+    }
+    property_images {
+        uuid id PK
+        text property_id FK
+        text path
+        text alt
+        smallint position "0 is cover"
+        text credit_source
+        text credit_license
+    }
+    amenities {
+        bigint id PK
+        text name UK
+    }
+    property_amenities {
+        text property_id PK, FK
+        bigint amenity_id PK, FK
+        smallint position
+    }
+    agent_profiles {
+        uuid id PK
+        uuid user_id UK "auth.users"
+        text full_name
+        text email UK
+        text phone
+        bool is_active
+    }
+    leads {
+        uuid id PK
+        text full_name
+        text email
+        text phone
+        text message
+        text property_id FK
+        text source
+        lead_status status
+        uuid assigned_agent_id FK
+    }
+    viewing_requests {
+        uuid id PK
+        uuid lead_id FK
+        text property_id FK
+        date preferred_date
+        viewing_status status
+        text notes
+    }
+    notification_logs {
+        uuid id PK
+        uuid lead_id FK
+        uuid viewing_request_id FK
+        text channel
+        notification_status status
+        jsonb payload
+        text error
+        timestamptz attempted_at
+    }
+```
+
+Every table also has `created_at` and `updated_at`. A trigger moves `updated_at` only when a
+value actually changes.
+
+## Rules enforced by the database
+
+- A sale listing has `sale_price` and no `monthly_rent`; a rental has the reverse.
+- Slugs, amenity names, agent emails and image positions (per listing) are unique.
+- Prices and floor areas are positive; ids, slugs, emails and text lengths are checked.
+- Deleting a listing removes its images and amenity links. A listing with viewing requests
+  cannot be deleted; archive it instead.
+
+`leads`, `viewing_requests`, `agent_profiles` and `notification_logs` are prepared for later
+phases. The website does not write to them.
+
+## Security
+
+| Data | Anonymous | Signed in | Signed in with admin role |
+| --- | --- | --- | --- |
+| Published listings, images, amenities | Read | Read | Read and write |
+| Draft and archived listings | None | None | Read and write |
+| Leads, viewing requests, agents | None | None | Read and write |
+| Notification logs | None | None | Read |
+
+- Row Level Security is enabled on all eight tables, on top of explicit table privileges.
+- "Admin" means `app_metadata.role = "admin"` in the user's token. Only the secret key can
+  set it. There is no sign-in page yet.
+- The website uses the publishable key, on the server only. The secret key bypasses Row Level
+  Security and is used only by the seed script and database tests.
+- Lead submission is not open to anyone yet. Phase 4 needs to add a server-side path for it.
+
+## Local database (Docker)
+
+```bash
+npm run db:start     # first run downloads several GB of images
+npx supabase status  # shows the local URL and keys for .env.local
+npm run db:reset     # apply migrations to an empty database, then seed
+npm run db:stop
+```
+
+## Hosted Supabase project
+
+1. Create a free project at <https://supabase.com/dashboard>.
+2. Copy `.env.example` to `.env.local` and fill in the project URL, publishable key and
+   secret key.
+3. Apply the schema:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>
+   npx supabase db push
+   ```
+
+4. Load and check the data:
+
+   ```bash
+   npm run db:seed
+   npm run db:verify
+   ```
+
+Do not run `supabase db reset --linked`: it erases the hosted database. `npm run test:db`
+creates and deletes rows and users, so it refuses non-local databases by default.
+
+## Seeding
+
+`npm run db:seed` loads the 18 demonstration listings from `scripts/data/properties.ts`, with
+image credits from `src/data/credits.ts`. It matches rows on natural keys, so repeating it
+creates no duplicates. It does reset those 18 listings to the seeded values, overwriting edits.
+
+## Changing the schema
+
+Add a new file with `npx supabase migration new <name>`; never edit an applied migration. Then
+run `npm run db:reset`, `npm run db:types` and `npm run test:db`.

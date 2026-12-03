@@ -15,7 +15,8 @@
 ## Before committing
 
 ```bash
-npm run check   # lint, type check, unit tests, browser tests (includes a build)
+npm run db:start
+npm run check   # lint, type check, unit, database and browser tests (includes a build)
 ```
 
 Update `README.md` and `PROJECT_PLAN.md` when behaviour, structure or plans change.
