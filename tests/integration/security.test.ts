@@ -96,7 +96,8 @@ describe("signed-in users without the admin role", () => {
     for (const table of PRIVATE) expect((await user.from(table).select("*")).data, table).toEqual([]);
     expect((await user.from("properties").select("id").eq("id", draft.id)).data).toEqual([]);
     expect((await user.from("properties").update({ title: "Hacked" }).eq("id", "UN-1042").select()).data).toEqual([]);
-    expect((await user.from("properties").delete().eq("id", "UN-1042").select()).data).toEqual([]);
+    // Listings are archived, never deleted: no signed-in role has the privilege.
+    expect((await user.from("properties").delete().eq("id", "UN-1042")).error?.code).toBe(DENIED);
     expect((await user.from("properties").insert({ ...draft, id: "UN-999003", slug: "y" })).error?.code).toBe(DENIED);
   });
 });

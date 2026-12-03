@@ -117,7 +117,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "agent_id"?: string | null,"area_sqm": number,"availability"?: Database["public"]['Enums']["availability_status"],"bathrooms": number,"bedrooms": number,"created_at"?: string,"description"?: (string)[],"district": string,"features"?: (string)[],"id": string,"is_featured"?: boolean,"listed_on"?: string,"location": string,"monthly_rent"?: number | null,"price"?: never,"publication_status"?: Database["public"]['Enums']["publication_status"],"purpose": Database["public"]['Enums']["listing_purpose"],"sale_price"?: number | null,"search_text"?: never,"slug": string,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string
+                    "agent_id"?: string | null,"area_sqm": number,"availability"?: Database["public"]['Enums']["availability_status"],"bathrooms": number,"bedrooms": number,"created_at"?: string,"description"?: (string)[],"district": string,"features"?: (string)[],"id"?: string,"is_featured"?: boolean,"listed_on"?: string,"location": string,"monthly_rent"?: number | null,"price"?: never,"publication_status"?: Database["public"]['Enums']["publication_status"],"purpose": Database["public"]['Enums']["listing_purpose"],"sale_price"?: number | null,"search_text"?: never,"slug": string,"title": string,"type": Database["public"]['Enums']["property_type"],"updated_at"?: string
                   }
                   Update: {
                     "agent_id"?: string | null,"area_sqm"?: number,"availability"?: Database["public"]['Enums']["availability_status"],"bathrooms"?: number,"bedrooms"?: number,"created_at"?: string,"description"?: (string)[],"district"?: string,"features"?: (string)[],"id"?: string,"is_featured"?: boolean,"listed_on"?: string,"location"?: string,"monthly_rent"?: number | null,"price"?: never,"publication_status"?: Database["public"]['Enums']["publication_status"],"purpose"?: Database["public"]['Enums']["listing_purpose"],"sale_price"?: number | null,"search_text"?: never,"slug"?: string,"title"?: string,"type"?: Database["public"]['Enums']["property_type"],"updated_at"?: string
@@ -281,6 +281,12 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"save_property":
+{ Args: { "p": Json }; Returns: string
+                           },
+"set_publication":
+{ Args: { "p_id": string,"p_status": Database["public"]['Enums']["publication_status"] }; Returns: undefined
+                           },
 "submit_enquiry":
 { Args: { "p_email"?: string,"p_full_name": string,"p_kind": Database["public"]['Enums']["lead_kind"],"p_message"?: string,"p_phone": string,"p_preferred_contact": string,"p_preferred_date"?: string,"p_preferred_time"?: string,"p_property_id"?: string,"p_submission_key": string,"p_topic"?: string }; Returns: {
               "duplicate": boolean,"notification_id": string,"reference": string
