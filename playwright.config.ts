@@ -4,6 +4,20 @@ const port = 3100;
 /** A second server whose database address is controlled by the failure tests. */
 const failurePort = 3101;
 export const proxyPort = 3199;
+export const telegramPort = 3198;
+export const accessCode = "e2e-only-access-code";
+export const retrySecret = "e2e-only-retry-secret-0123456789abcdef";
+
+/** Set explicitly so that values in .env.local can never cause a live Telegram message. */
+const testEnv = {
+  ENQUIRY_ACCESS_CODE: accessCode,
+  ENQUIRY_RATE_LIMIT: "1000",
+  TELEGRAM_NOTIFICATIONS_ENABLED: "true",
+  TELEGRAM_BOT_TOKEN: "000000:stub-token",
+  TELEGRAM_CHAT_ID: "1",
+  TELEGRAM_API_BASE_URL: `http://127.0.0.1:${telegramPort}`,
+  NOTIFICATION_RETRY_SECRET: retrySecret,
+};
 
 /**
  * Runs against a production build using the locally installed Google Chrome.
@@ -21,12 +35,13 @@ export default defineConfig({
     { name: "database-failure", testMatch: /database-failure/, use: { baseURL: `http://localhost:${failurePort}` } },
   ],
   webServer: [
-    { command: `npm run start -- -p ${port}`, url: `http://localhost:${port}/credits`, reuseExistingServer: false },
+    { command: `node tests/e2e/telegram-stub.mjs ${telegramPort}`, url: `http://127.0.0.1:${telegramPort}/messages`, reuseExistingServer: false },
+    { command: `npm run start -- -p ${port}`, url: `http://localhost:${port}/credits`, reuseExistingServer: false, env: testEnv },
     {
       command: `npm run start -- -p ${failurePort}`,
       url: `http://localhost:${failurePort}/credits`,
       reuseExistingServer: false,
-      env: { SUPABASE_URL: `http://127.0.0.1:${proxyPort}` },
+      env: { ...testEnv, TELEGRAM_NOTIFICATIONS_ENABLED: "false", SUPABASE_URL: `http://127.0.0.1:${proxyPort}` },
     },
   ],
 });

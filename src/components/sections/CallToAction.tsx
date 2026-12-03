@@ -33,7 +33,7 @@ export function CallToAction() {
             Browse properties
           </ButtonLink>
         </div>
-        <p className="mt-6 text-sm">Portfolio demonstration: online enquiries are not live yet.</p>
+        <p className="mt-6 text-sm">Portfolio demonstration: please don’t enter real personal details.</p>
       </div>
     </section>
   );

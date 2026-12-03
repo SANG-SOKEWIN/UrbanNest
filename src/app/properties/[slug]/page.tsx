@@ -48,7 +48,7 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[s
   const related = await getRelatedProperties(property.id);
   const price = formatPrice(property.price, property.status);
   const unavailable = property.availability === "unavailable";
-  const subject = `${property.title} (${property.id})`;
+  const subject = { id: property.id, title: property.title };
   const statusLabel = property.status === "sale" ? "For sale" : "For rent";
   const specs = [
     ["Bedrooms", property.bedrooms],
@@ -109,9 +109,9 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[s
                 {unavailable ? (
                   <p className="text-sm leading-6">This home can no longer be viewed. An agent can suggest alternatives.</p>
                 ) : (
-                  <EnquiryDialog kind="viewing" subject={subject} trigger="Request a viewing" className="w-full" />
+                  <EnquiryDialog kind="viewing" property={subject} trigger="Request a viewing" className="w-full" />
                 )}
-                <EnquiryDialog kind="agent" subject={subject} trigger="Contact an agent" variant="outline" className="w-full text-forest" />
+                <EnquiryDialog kind="agent" property={subject} trigger="Contact an agent" variant="outline" className="w-full text-forest" />
                 <div className="flex flex-wrap gap-3">
                   <FavoriteButton id={property.id} title={property.title} variant="label" />
                   <ShareButton title={property.title} />
