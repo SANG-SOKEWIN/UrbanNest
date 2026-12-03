@@ -1,0 +1,172 @@
+"use client";
+
+import { ArrowUp, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { Noto_Sans_Khmer } from "next/font/google";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Blocks } from "@/components/concierge/Blocks";
+import { askConcierge } from "@/lib/concierge/actions";
+import { emptyCriteria, MAX_HISTORY, MAX_MESSAGE, type Block, type Criteria, type Lang, type Turn } from "@/lib/concierge/types";
+import { UI } from "@/lib/concierge/ui-text";
+
+const khmer = Noto_Sans_Khmer({ subsets: ["khmer"], weight: ["400", "600"], variable: "--font-khmer", preload: false });
+
+export type Message = { from: "visitor"; text: string } | { from: "concierge"; blocks: Block[] };
+
+const hasKhmer = (text: string) => /[ក-៿]/.test(text);
+
+/** Conversation state lives only in memory: closing the tab discards it. */
+export function Panel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [criteria, setCriteria] = useState<Criteria>(emptyCriteria);
+  const [chosen, setChosen] = useState<Lang | null>(null);
+  const [detected, setDetected] = useState<Lang>("en");
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [ai, setAi] = useState<Turn["ai"] | null>(null);
+  const history = useRef<string[]>([]);
+  const lang = chosen ?? detected;
+  const text = UI[lang];
+
+  // Full-screen and modal on phones; a corner panel that leaves the page usable on larger screens.
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (!open) {
+      if (element.open) element.close();
+      return;
+    }
+    if (!element.open) {
+      if (window.matchMedia("(max-width: 639px)").matches) element.showModal();
+      else element.show();
+      field.current?.focus();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages, busy, failed]);
+
+  const send = async (value: string, repeat = false) => {
+    const message = value.trim().slice(0, MAX_MESSAGE);
+    if (!message || busy) return;
+    if (!chosen) setDetected(hasKhmer(message) ? "km" : "en");
+    if (!repeat) setMessages((m) => [...m, { from: "visitor", text: message }]);
+    setDraft("");
+    setFailed(null);
+    setBusy(true);
+    try {
+      const turn = await askConcierge({ message, criteria, lang: chosen, history: history.current, consent: false, testerCode: "" });
+      history.current = [...history.current, message].slice(-MAX_HISTORY);
+      setCriteria(turn.criteria);
+      setDetected(turn.lang);
+      setAi(turn.ai);
+      setMessages((m) => [...m, { from: "concierge", blocks: turn.blocks }]);
+    } catch {
+      setFailed(message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reset = () => {
+    history.current = [];
+    setMessages([]);
+    setCriteria(emptyCriteria);
+    setFailed(null);
+    setAi(null);
+    field.current?.focus();
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    send(draft);
+  };
+
+  const iconButton = "flex size-11 shrink-0 items-center justify-center text-ivory hover:bg-ivory/10";
+
+  return (
+    <dialog
+      ref={dialog}
+      lang={lang}
+      aria-label={text.title}
+      onClose={onClose}
+      onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && dialog.current?.close()}
+      className={`${khmer.variable} fixed inset-0 z-40 m-0 h-dvh max-h-none w-full max-w-none flex-col bg-ivory p-0 text-charcoal shadow-2xl shadow-black/30 open:flex sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(42rem,calc(100dvh-3rem))] sm:w-[25rem] sm:border sm:border-line`}
+      style={{ fontFamily: "var(--font-manrope), var(--font-khmer), system-ui, sans-serif" }}
+    >
+      <header className="flex items-center gap-1 bg-forest-deep py-2 pr-2 pl-4 text-ivory">
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-sans text-[0.9375rem] font-bold">{text.title}</h2>
+          <p className="truncate text-xs text-ivory/80">{text.subtitle}</p>
+        </div>
+        <button type="button" className="min-h-11 px-2 text-sm font-semibold text-ivory hover:bg-ivory/10" lang={lang === "en" ? "km" : "en"} onClick={() => setChosen(lang === "en" ? "km" : "en")}>
+          {lang === "en" ? "ខ្មែរ" : "English"}
+        </button>
+        <button type="button" aria-label={text.reset} title={text.reset} className={iconButton} onClick={reset}><RotateCcw aria-hidden size={18} /></button>
+        <button type="button" aria-label={text.close} className={iconButton} onClick={() => dialog.current?.close()}><X aria-hidden size={20} /></button>
+      </header>
+
+      <p role="status" aria-live="polite" className="border-b border-line bg-sand px-4 py-1.5 text-xs leading-5">
+        {ai ? text.status[ai.mode === "on" ? "on" : ai.reason] : `${text.demo} ${text.warning}`}
+      </p>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" role="log" aria-label={text.chat} tabIndex={0}>
+        <p className="max-w-[90%] border border-line bg-white p-3 text-sm leading-6">{text.welcome}</p>
+        {messages.length === 0 && (
+          <ul className="mt-3 space-y-2">
+            {text.starters.map((starter) => (
+              <li key={starter}>
+                <button type="button" onClick={() => send(starter)} className="min-h-11 w-full border border-line px-3 py-2 text-left text-sm text-forest hover:border-forest hover:bg-white">{starter}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {messages.map((message, i) =>
+          message.from === "visitor" ? (
+            <p key={i} className="mt-3 ml-auto w-fit max-w-[85%] bg-forest p-3 text-sm leading-6 break-words whitespace-pre-wrap text-ivory">{message.text}</p>
+          ) : (
+            <Blocks key={i} blocks={message.blocks} criteria={criteria} lang={lang} onSend={send} />
+          ),
+        )}
+        {busy && <p role="status" className="mt-3 w-fit border border-line bg-white px-3 py-2 text-sm text-stone"><span className="motion-safe:animate-pulse">{text.thinking}…</span></p>}
+        {failed && (
+          <div role="alert" className="mt-3 border border-red-800 p-3 text-sm">
+            <p>{text.failed}</p>
+            <button type="button" className="mt-1 min-h-11 font-semibold text-forest underline" onClick={() => send(failed, true)}>{text.retry}</button>
+          </div>
+        )}
+        <div ref={end} />
+      </div>
+
+      <form onSubmit={submit} className="border-t border-line bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-end gap-2">
+          <textarea
+            ref={field}
+            rows={2}
+            value={draft}
+            maxLength={MAX_MESSAGE}
+            aria-label={text.placeholder}
+            placeholder={text.placeholder}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter sends; Shift+Enter adds a line. Khmer and other input methods are left to finish composing.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                send(draft);
+              }
+            }}
+            className="min-h-11 flex-1 resize-none border border-line px-3 py-2 text-base leading-6 sm:text-sm"
+          />
+          <button type="submit" aria-label={text.send} disabled={busy || !draft.trim()} className="flex size-11 shrink-0 items-center justify-center bg-forest text-ivory disabled:opacity-40">
+            <ArrowUp aria-hidden size={20} />
+          </button>
+        </div>
+        <p className="mt-1 flex items-center gap-1 px-1 text-xs text-stone"><SlidersHorizontal aria-hidden size={12} />{text.warning}</p>
+      </form>
+    </dialog>
+  );
+}
