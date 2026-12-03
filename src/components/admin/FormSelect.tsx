@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { fieldLabel } from "@/components/admin/ui";
 import { Select, type SelectOption } from "@/components/ui/Select";
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
   className?: string;
 }
 
-/** The site's dropdown, submitting its value with an ordinary form. */
+/** The accessible dropdown, submitting its value with an ordinary form. */
 export function FormSelect({ name, label, options, defaultValue = "", value, onChange, hideLabel, className = "" }: Props) {
   const [own, setOwn] = useState(defaultValue);
   const current = value ?? (options.some((o) => o.value === own) ? own : (options[0]?.value ?? ""));
@@ -29,9 +30,10 @@ export function FormSelect({ name, label, options, defaultValue = "", value, onC
         options={options}
         onChange={(next) => (onChange ?? setOwn)(next)}
         className="relative"
-        labelClassName={hideLabel ? "sr-only" : "mb-1 block text-xs font-bold tracking-wide text-stone uppercase"}
-        triggerClassName="min-h-11 border border-line bg-white pr-9 pl-3 hover:border-forest"
-        textClassName="text-sm font-normal tracking-normal normal-case"
+        labelClassName={hideLabel ? "sr-only" : fieldLabel}
+        triggerClassName="h-10 pointer-coarse:h-11 rounded-lg border border-control bg-card pr-9 pl-3 hover:border-primary"
+        textClassName="text-sm font-normal"
+        chevronClassName="right-3 bottom-[11px]! pointer-coarse:bottom-[13px]!"
       />
     </div>
   );

@@ -1,42 +1,51 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Point } from "@/lib/admin/metrics";
 
-const FOREST = "#1f3d2f";
-const axis = { fontSize: 12, fill: "#625f57" };
+const PRIMARY = "#20513d";
+const axis = { fontSize: 12, fill: "#66736c" };
+const month = new Intl.DateTimeFormat("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/** A chart plus the same numbers as a table for screen readers and keyboard users. */
-export function Chart({ title, data, type = "bar" }: { title: string; data: Point[]; type?: "bar" | "line" | "rows" }) {
-  if (data.every((p) => p.value === 0)) return <p className="py-10 text-center text-sm text-stone">No data for this selection.</p>;
-  const rows = type === "rows";
+/** Series labels arrive as "MM-DD" (daily) or "YYYY-MM" (monthly). */
+const pretty = (label: string) =>
+  label.length === 7 ? month.format(new Date(`${label}-01T00:00:00Z`)) : day.format(new Date(`2024-${label}T00:00:00Z`));
+
+/** A count over time, with a text summary and the same numbers as a table for assistive technology. */
+export function TrendChart({ title, unit, data, height = 220 }: { title: string; unit: string; data: Point[]; height?: number }) {
+  const total = data.reduce((sum, p) => sum + p.value, 0);
+  if (total === 0) return <p className="flex items-center justify-center text-muted" style={{ height }}>No data for this selection.</p>;
+  const peak = data.reduce((best, p) => (p.value > best.value ? p : best));
+  // Whole-number ticks with a little headroom, even when counts are tiny.
+  const step = Math.max(1, Math.ceil(peak.value / 4));
+  const top = step * Math.max(2, Math.ceil((peak.value * 1.1) / step));
+  const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
 
   return (
     <figure>
-      <div aria-hidden className="h-56">
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 224 }}>
-          {type === "line" ? (
-            <LineChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-              <CartesianGrid stroke="#ebe4d6" vertical={false} />
-              <XAxis dataKey="label" tick={axis} minTickGap={20} />
-              <YAxis allowDecimals={false} tick={axis} />
-              <Tooltip />
-              <Line dataKey="value" name={title} stroke={FOREST} strokeWidth={2} dot={false} isAnimationActive={false} />
-            </LineChart>
-          ) : (
-            <BarChart accessibilityLayer={false} data={data} layout={rows ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, left: rows ? 8 : -24, bottom: 0 }}>
-              <CartesianGrid stroke="#ebe4d6" horizontal={!rows} vertical={rows} />
-              {rows ? <XAxis type="number" allowDecimals={false} tick={axis} /> : <XAxis dataKey="label" tick={axis} interval={0} />}
-              {rows ? <YAxis type="category" dataKey="label" width={130} tick={axis} /> : <YAxis allowDecimals={false} tick={axis} />}
-              <Tooltip cursor={{ fill: "#f6f2ea" }} />
-              <Bar dataKey="value" name={title} fill={FOREST} isAnimationActive={false} maxBarSize={44} />
-            </BarChart>
-          )}
+      <figcaption className="sr-only">{`${title}: ${total} ${unit} in total; highest ${peak.value} on ${pretty(peak.label)}.`}</figcaption>
+      <div aria-hidden style={{ height }}>
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
+          {/* Daily and monthly counts are discrete, so bars rather than a joined line. */}
+          <BarChart accessibilityLayer={false} data={data} margin={{ top: 6, right: 4, left: -28, bottom: 0 }} barCategoryGap="28%">
+            <CartesianGrid stroke="#e4e9e6" strokeDasharray="3 4" vertical={false} />
+            <XAxis dataKey="label" tick={axis} tickFormatter={pretty} tickLine={false} axisLine={{ stroke: "#e4e9e6" }} minTickGap={28} tickMargin={8} />
+            <YAxis tick={axis} tickLine={false} axisLine={false} domain={[0, top]} ticks={ticks} allowDecimals={false} />
+            <Tooltip
+              cursor={{ fill: "#e8f2ec", fillOpacity: 0.7 }}
+              labelFormatter={(label) => pretty(String(label))}
+              formatter={(value) => [`${value} ${unit}`, ""]}
+              separator=""
+              contentStyle={{ border: "1px solid #e4e9e6", borderRadius: 8, fontSize: 12, boxShadow: "0 4px 12px rgb(23 34 28 / 0.08)" }}
+            />
+            <Bar dataKey="value" name={title} fill={PRIMARY} radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          </BarChart>
         </ResponsiveContainer>
       </div>
       <table className="sr-only">
         <caption>{title}</caption>
-        <tbody>{data.map((p) => <tr key={p.label}><th scope="row">{p.label}</th><td>{p.value}</td></tr>)}</tbody>
+        <tbody>{data.map((p) => <tr key={p.label}><th scope="row">{pretty(p.label)}</th><td>{p.value}</td></tr>)}</tbody>
       </table>
     </figure>
   );

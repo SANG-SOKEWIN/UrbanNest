@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Submit } from "@/components/admin/controls";
-import { input, PageHeader, Panel, primary, Table } from "@/components/admin/ui";
+import { Avatar, fieldLabel, input, PageHeader, Panel, primary, Table } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { addAgent, setAgentActive } from "@/lib/admin/crm-actions";
 
@@ -21,13 +21,12 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
   return (
     <>
       <PageHeader title="Settings" description={`Signed in as ${admin.email}`} />
-      <div className="space-y-4">
-        <Panel title="Agents">
-          <p className="mb-3 text-sm text-stone">Agents can be assigned to enquiries. Adding one here does not create a login; administrators are created with the setup script.</p>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <Panel title="Agents" description="Agents can be assigned to enquiries. Adding one does not create a login; administrators are created with the setup script.">
           <Table label="Agents" head={["Name", "Email", "Access", "Status", <span key="a" className="sr-only">Actions</span>]}>
             {data.map((a) => (
               <tr key={a.id}>
-                <td className="font-semibold">{a.full_name}</td>
+                <td><span className="flex items-center gap-3 font-medium whitespace-nowrap"><Avatar name={a.full_name} />{a.full_name}</span></td>
                 <td>{a.email}</td>
                 <td>{a.user_id ? "Can sign in" : "Assignment only"}</td>
                 <td>{a.is_active ? "Active" : "Inactive"}</td>
@@ -43,19 +42,19 @@ export default async function Page({ searchParams }: PageProps<"/admin/settings"
               </tr>
             ))}
           </Table>
-          <form action={addAgent} className="mt-4 flex flex-wrap items-end gap-3">
-            <label className="flex-1 text-sm font-semibold">Name<input name="name" required maxLength={120} className={`${input} mt-1`} /></label>
-            <label className="flex-1 text-sm font-semibold">Email<input name="email" type="email" required maxLength={254} className={`${input} mt-1`} /></label>
+          <form action={addAgent} className="mt-4 flex flex-wrap items-end gap-3 border-t border-border pt-4">
+            <label className="flex-[1_1_12rem]"><span className={fieldLabel}>Name</span><input name="name" required maxLength={120} className={input} /></label>
+            <label className="flex-[1_1_12rem]"><span className={fieldLabel}>Email</span><input name="email" type="email" required maxLength={254} className={input} /></label>
             <Submit className={primary}>Add agent</Submit>
           </form>
-          <p role="alert" className="mt-2 text-sm text-red-800">
+          <p role="alert" className="mt-2 font-medium text-danger empty:hidden">
             {problem === "duplicate" ? "An agent with that email already exists." : problem ? "Enter a name and a valid email." : ""}
           </p>
         </Panel>
         <Panel title="Automation">
-          <dl className="divide-y divide-line text-sm">
+          <dl className="divide-y divide-border">
             {configured.map(([label, on]) => (
-              <div key={label} className="flex justify-between gap-3 py-2"><dt>{label}</dt><dd className="font-semibold">{on ? "Configured" : "Not configured"}</dd></div>
+              <div key={label} className="flex justify-between gap-3 py-2.5"><dt>{label}</dt><dd className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${on ? "bg-success-soft text-success" : "bg-warning-soft text-warning"}`}>{on ? "Configured" : "Not configured"}</dd></div>
             ))}
           </dl>
         </Panel>

@@ -21,7 +21,7 @@ export function SelectForm({ action, hidden, name, label, value, options }: {
   options: { value: string; label: string }[];
 }) {
   return (
-    <form action={action} className="flex items-end gap-2">
+    <form action={action} className="flex items-center gap-2">
       {Object.entries(hidden).map(([key, v]) => <input key={key} type="hidden" name={key} value={v} />)}
       <FormSelect key={value} name={name} label={label} defaultValue={value} options={options} hideLabel className="flex-1" />
       <Submit label={`Save ${label.toLowerCase()}`}>Save</Submit>

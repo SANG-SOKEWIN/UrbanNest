@@ -1,6 +1,7 @@
+import { Bell, CircleAlert, CircleCheck, Clock, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { Submit, type Action } from "@/components/admin/controls";
-import { Badge, Empty, link, PageHeader, Table, when } from "@/components/admin/ui";
+import { Badge, card, Empty, link, PageHeader, Pagination, Stat, Table, when } from "@/components/admin/ui";
 import { paginate, query, type Params } from "@/lib/admin/filters";
 import type { Dataset } from "@/lib/admin/types";
 
@@ -18,40 +19,39 @@ export function Notifications({ data, base, params, retry, maxAttempts }: { data
   return (
     <>
       <PageHeader title="Notifications" description={`${total} Telegram alerts. Failed and unsent alerts can be retried up to ${maxAttempts} attempts.`} />
-      <p role="status" className="mb-3 text-sm font-semibold text-forest empty:hidden">{RESULTS[params.result ?? ""] ?? ""}</p>
-      {rows.length === 0 ? <Empty>No notifications yet.</Empty> : (
+      <p role="status" className="mb-3 rounded-lg bg-info-soft px-3 py-2 font-medium text-info empty:hidden">{RESULTS[params.result ?? ""] ?? ""}</p>
+      <dl className="mb-3 grid gap-3 sm:grid-cols-3">
+        <Stat label="Sent" icon={CircleCheck} value={data.notifications.filter((n) => n.status === "sent").length} />
+        <Stat label="Failed" icon={CircleAlert} value={data.notifications.filter((n) => n.status === "failed").length} />
+        <Stat label="Waiting" icon={Clock} value={data.notifications.filter((n) => n.status === "pending").length} />
+      </dl>
+      {rows.length === 0 ? <div className={card}><Empty icon={Bell}>No notifications yet.</Empty></div> : (
         <Table label="Notifications" head={["Notification", "Lead", "Type", "Status", "Attempts", "Last attempt", "Error", <span key="a" className="sr-only">Actions</span>]}>
           {rows.map((n) => {
             const item = lead.get(n.leadId ?? "");
             return (
               <tr key={n.id}>
-                <td className="font-mono text-xs" title={n.id}>{n.id.slice(0, 8)}</td>
+                <td className="font-mono text-xs text-muted" title={n.id}>{n.id.slice(0, 8)}</td>
                 <td>{item ? <Link className={`${link} whitespace-nowrap`} href={`${base}/leads/${item.id}`}>{item.reference}</Link> : "—"}</td>
                 <td>{TYPES[n.type] ?? n.type}</td>
                 <td><Badge value={n.status} /></td>
                 <td className="tabular-nums">{n.attempts}</td>
                 <td>{when(n.attemptedAt)}</td>
-                <td className="max-w-52 break-words">{n.error ?? "—"}</td>
+                <td className={`max-w-56 text-[0.8125rem] break-words ${n.error ? "text-danger" : "text-muted"}`}>{n.error ?? "—"}</td>
                 <td>
                   {retry && n.status !== "sent" && (n.attempts < maxAttempts ? (
                     <form action={retry}>
                       <input type="hidden" name="notificationId" value={n.id} />
-                      <Submit label={`Retry alert for ${item?.reference}`}>Retry</Submit>
+                      <Submit label={`Retry alert for ${item?.reference}`}><RotateCw aria-hidden size={14} />Retry</Submit>
                     </form>
-                  ) : <span className="text-stone">Limit reached</span>)}
+                  ) : <span className="whitespace-nowrap text-muted">Limit reached</span>)}
                 </td>
               </tr>
             );
           })}
         </Table>
       )}
-      {pages > 1 && (
-        <nav aria-label="Pages" className="mt-4 flex justify-between text-sm">
-          {page > 1 ? <Link className={link} href={`${base}/notifications${query(params, { page: String(page - 1), result: undefined })}`}>Previous</Link> : <span />}
-          <span>Page {page} of {pages}</span>
-          {page < pages ? <Link className={link} href={`${base}/notifications${query(params, { page: String(page + 1), result: undefined })}`}>Next</Link> : <span />}
-        </nav>
-      )}
+      {total > 0 && <Pagination page={page} pages={pages} total={total} noun="alerts" href={(p) => `${base}/notifications${query(params, { page: String(p), result: undefined })}`} />}
     </>
   );
 }

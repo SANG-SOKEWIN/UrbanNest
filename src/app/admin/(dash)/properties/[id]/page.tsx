@@ -31,7 +31,7 @@ export default async function Page({ params, searchParams }: PageProps<"/admin/p
         {status === "published" && change("draft", "Unpublish")}
         {status !== "archived" ? change("archived", "Archive") : change("draft", "Restore as draft")}
       </PageHeader>
-      <p role="status" className="mb-3 text-sm font-semibold text-forest empty:hidden">
+      <p role="status" className="mb-3 rounded-lg bg-info-soft px-3 py-2 font-medium text-info empty:hidden">
         {saved ? "Saved." : needsphoto ? "Add and save a photograph before publishing." : ""}
       </p>
       <PropertyForm

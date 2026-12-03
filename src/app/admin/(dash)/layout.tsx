@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: { default: "Dashboard", template: "%s
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
-  return <Shell base="/admin" user={`Signed in as ${admin.name}`} signOut={signOut}>{children}</Shell>;
+  return <Shell base="/admin" user={{ name: admin.name, detail: admin.email }} signOut={signOut}>{children}</Shell>;
 }

@@ -1,0 +1,52 @@
+/*
+ * Dashboard design tokens. Everything is scoped to `.admin`, which wraps only /admin and
+ * /demo/admin, so the public website is unaffected. The site's colour variables are
+ * re-pointed inside the scope so shared primitives (the dropdown) follow along.
+ */
+.admin {
+  --color-canvas: #f8faf9;
+  --color-card: #ffffff;
+  --color-primary: #20513d;
+  --color-primary-strong: #173d2e;
+  --color-soft: #e8f2ec;
+  --color-ink: #17221c;
+  --color-muted: #66736c;
+  --color-border: #e4e9e6;
+  /* Control outlines need more contrast than decorative borders. */
+  --color-control: #8a978f;
+  --color-success: #1b6b43;
+  --color-success-soft: #e5f3ea;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fdf1dc;
+  --color-danger: #a8261f;
+  --color-danger-soft: #fcebea;
+  --color-info: #1f5a96;
+  --color-info-soft: #e8f1fb;
+
+  --color-forest: #20513d;
+  --color-forest-deep: #173d2e;
+  --color-line: #e4e9e6;
+  --color-ivory: #ffffff;
+  --color-sand: #e8f2ec;
+  --color-charcoal: #17221c;
+  --color-stone: #66736c;
+
+  min-height: 100dvh;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin :is(h1, h2, h3, h4) {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+}
+
+.admin :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.admin .on-dark:focus-visible { outline-color: #fff; }
+
+.admin .drawer[open] { animation: drawer-in 180ms ease-out; }
+@keyframes drawer-in { from { translate: -100% 0; } }
