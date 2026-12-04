@@ -81,10 +81,22 @@ Brief: [docs/phase6-brief.md](docs/phase6-brief.md).
 - [ ] Khmer wording reviewed
 - [x] Hosted migration applied; public AI enabled and checked on the live site
 
-### Phase 7: Final audit
-- SEO metadata and social preview image
-- Accessibility and performance audit
-- Security and deployment review
+### Phase 7: Final production readiness audit (local work complete)
+Brief: [docs/phase7-brief.md](docs/phase7-brief.md). Report: [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md).
+- [x] 7A Baseline
+- [x] 7B SEO and performance
+- [x] 7C Accessibility and responsive checks (Chrome only)
+- [x] 7D Security and AI review
+- [x] 7E Regression testing
+- [x] 7F Documentation and portfolio notes
+- [ ] 7G Production verification, after approval to push, merge and deploy
+- [ ] v1.0.0 release, after approval
+
+## Possible future work
+- Safari, Firefox, device and screen reader testing
+- Native-speaker review of Khmer text
+- Script-restricting Content Security Policy
+- Scheduled notification retries and basic monitoring
 
 ## Principles
 
