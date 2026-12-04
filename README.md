@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is deployed. Its core lead and appointment flow is verified on the live site; property editing, uploads, alert retry and CSV export have been tested locally only. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is deployed. Its core lead and appointment flow is verified on the live site; property editing, uploads, alert retry and CSV export have been tested locally only. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. Phase 6 (bilingual property concierge) is built and tested locally with a stand-in for Gemini. It is **not deployed and public AI is off**; live Gemini use has had only a small local check. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -25,6 +25,7 @@ Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. P
 - Demo mode for public visitors (nothing stored); authorised testers can save real records
 - Telegram alerts without contact details, with delivery logs and retry
 - Designed 404 pages, loading and error states
+- UrbanNest Concierge: English and Khmer property chat, answering from the database, with a guided search that needs no AI (not yet deployed)
 
 ## Routes
 
@@ -106,6 +107,93 @@ To allow tester submissions on the live site:
 3. In Vercel (Production, type Secret) add `SUPABASE_SECRET_KEY`, `ENQUIRY_ACCESS_CODE`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and `TELEGRAM_NOTIFICATIONS_ENABLED=true`. Optionally `NOTIFICATION_RETRY_SECRET`.
 4. Redeploy, and submit one test with made-up details.
 
+## UrbanNest Concierge
+
+A chat launcher on every public page that helps visitors find listings in English or Khmer.
+
+```mermaid
+flowchart TD
+    M[Message] --> G{AI on, agreed, region allowed,<br/>no personal details, budget left?}
+    G -- yes --> A[Gemini returns search criteria only]
+    G -- no --> K[Keyword parser]
+    A -- fails or unreadable --> K
+    A --> C[Validate and merge criteria]
+    K --> C
+    C --> D[(Published listings)]
+    D --> R[Reply built from templates and database rows]
+```
+
+**Grounding.** Gemini never writes text that visitors see. It returns fixed fields (intent, language, place, type, prices, rooms, amenities, move-in date), which are validated. Every sentence, price and property card is produced by this code from database rows or the controlled answers in `knowledge.ts`. A model mistake can produce the wrong search, but not an invented property.
+
+**Qualification.** Criteria carry over between messages and can be refined or cleared. Switching between buying and renting drops the old budget. A follow-up is asked only when something essential is missing. Up to three matches are shown, each with the reasons it matches. Visitors can compare homes, save favorites and open the viewing, agent and consultation forms. Forms are prefilled with property preferences only; nothing is sent until the visitor submits.
+
+| File in `src/lib/concierge/` | Role |
+| --- | --- |
+| `service.ts`, `actions.ts` | One chat turn; decides whether AI may be used |
+| `gemini.ts`, `config.ts` | Provider request, response checks, settings |
+| `parse.ts`, `understanding.ts` | Keyword understanding; validation and context |
+| `recommend.ts`, `catalogue.ts` | Matching and comparison through the property repository |
+| `reply.ts`, `knowledge.ts`, `ui-text.ts` | All visitor-facing wording |
+| `guard.ts`, `quota.ts` | Region and personal-data checks; usage limits |
+
+### Gemini configuration
+
+All optional. Without `GEMINI_API_KEY` the concierge runs in basic mode.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | empty | **Secret**, server only. Create it in Google AI Studio on a project **without billing** |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Primary model |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.1-flash-lite` | Tried once if the primary fails; empty disables it |
+| `CONCIERGE_AI_MODE` | `off` | `off`, `tester` or `public` |
+| `CONCIERGE_TESTER_CODE` | empty | **Secret**, at least 12 characters |
+| `CONCIERGE_DAILY_BUDGET` | `0` | Public requests per day |
+| `CONCIERGE_TESTER_DAILY_BUDGET` | `0` | Tester requests per day |
+| `CONCIERGE_VISITOR_DAILY_LIMIT` | `10` | Requests per visitor per day |
+| `CONCIERGE_PER_MINUTE_LIMIT` | `8` | Requests per minute, all visitors |
+
+To test it locally, once you have approved live requests:
+
+1. Create the key and put it in `.env.local` yourself. Never paste it into a chat or commit it.
+2. Read your project's actual limits for the chosen models in AI Studio.
+3. Set `CONCIERGE_AI_MODE=tester`, a tester code, and `CONCIERGE_TESTER_DAILY_BUDGET` below the daily limit (and `CONCIERGE_PER_MINUTE_LIMIT` below the per-minute one).
+4. Try one English and one Khmer request and compare the results with the database.
+
+For a hosted deployment, first apply `20261206090000_ai_usage.sql` (`npx supabase db push --remote --dry-run`, then without `--dry-run`) and run `npm run db:verify`. Without it the budget check fails and AI stays unused.
+
+### Limits and cost control
+
+Budgets are counted in the database, so they survive restarts and are shared between servers. Each attempt counts, including a fallback attempt; at most two requests are made per message. The day resets at midnight Pacific time. A failed budget check means no AI call. Daily budgets default to zero. The code cannot tell whether a key belongs to a billed project, so keeping billing off is the owner's responsibility.
+
+When a limit is reached, or Gemini returns 429, 500, 502, 503, 504, times out or answers unreadably, the keyword parser answers instead. Guided search never uses AI. The rest of the site does not depend on Gemini.
+
+### Privacy and security
+
+- Visitors must confirm they are 18 or older and agree before anything is sent to Google. On the free tier Google may use the content to improve its products and human reviewers may read it.
+- AI is refused for visitors from the EEA, the United Kingdom and Switzerland, where Google's terms require paid services, and on Vercel when the country is unknown.
+- Messages that look like they contain an email address or phone number are not sent to Google. This check cannot recognise names or addresses.
+- Sent to Google: the current message, up to four earlier messages and the current criteria. No customer records, administrator data or credentials.
+- Conversations are held in the browser tab's memory and not stored. Usage counters hold a keyed hash of the network address, removed after seven days once new requests arrive. Logs record only status and model.
+- Messages are limited to 500 characters. Model output is validated and rendered as plain text.
+- The concierge reads published listings only. Row Level Security and authorization are unchanged.
+
+### Concierge screenshots
+
+Taken locally with the Gemini stand-in.
+
+| Desktop | Mobile | Khmer |
+| --- | --- | --- |
+| ![Concierge on desktop](docs/screenshots/concierge-desktop.jpg) | ![Concierge on mobile](docs/screenshots/concierge-mobile.jpg) | ![Concierge in Khmer](docs/screenshots/concierge-khmer.jpg) |
+
+### Concierge limitations
+
+- Live use is limited to a local check on 2026-12-04 with one English and one Khmer search. Gemini first omitted the city and budget; every field is now required and the keyword parser fills gaps. The fallback model has not been verified live.
+- Khmer wording needs review by a native speaker.
+- The keyword parser understands common phrasings only.
+- Amenities match listing text, so differently worded features can be missed. A move-in date is noted but not matched, because listings have no availability date.
+- Basic and guided search are not rate limited.
+- The region check relies on Vercel's country header and does not detect VPNs. The 18+ confirmation is self-declared.
+
 ## Administration dashboard
 
 An authenticated CRM at `/admin` (properties, leads, pipeline, appointments, alerts, analytics, CSV export) and a public read-only demo with fictional data at `/demo/admin`.
@@ -150,7 +238,7 @@ Schema, diagram, security policies and setup are in [docs/database.md](docs/data
 
 ## Stack
 
-Next.js (App Router), TypeScript, Tailwind CSS v4, Lucide icons, Supabase (PostgreSQL). Vitest and Playwright for tests.
+Next.js (App Router), TypeScript, Tailwind CSS v4, Lucide icons, Supabase (PostgreSQL), optional Google Gemini (free tier). Vitest and Playwright for tests.
 
 ## Getting started
 
@@ -178,7 +266,7 @@ For a hosted project, follow [docs/database.md](docs/database.md#hosted-supabase
 | `TELEGRAM_NOTIFICATIONS_ENABLED` | Server; `true` to send | No |
 | `NOTIFICATION_RETRY_SECRET` | Retry endpoint; at least 32 characters | **Yes** |
 
-`.env.local` is ignored by Git.
+Concierge variables are listed under [Gemini configuration](#gemini-configuration). `.env.local` is ignored by Git.
 
 | Command | Purpose |
 | --- | --- |
@@ -202,6 +290,7 @@ public/images/        Photography (editorial, locations, properties, gallery)
 src/
   app/                Routes, root layout, design tokens (globals.css)
   components/
+    concierge/        Chat launcher, panel and guided search
     detail/           Gallery, share button, enquiry dialog
     discovery/        Search toolbar and filters
     enquiry/          Enquiry form, fields and confirmation
@@ -230,6 +319,23 @@ Automated tests, run on 2026-12-03 against the **local** Supabase stack with fic
 | Database tests (incl. admin rights, listings, history, appointment rules) | 89 passed |
 | Browser tests (incl. sign-in, CRM flows, uploads, demo, mobile) | 97 passed |
 | Dashboard redesign: widths 1440, 1280, 1024, 768, 390 — overflow, console errors; axe at 1440 and 390 | No problems found |
+
+### Phase 6, 2026-12-04
+
+Local Supabase stack; Gemini and Telegram were stand-ins in the automated tests.
+
+| Check | Result |
+| --- | --- |
+| `npm run check`: ESLint, type check, production build | Pass |
+| Unit tests | 127 passed |
+| Database tests (incl. usage limits and their permissions) | 100 passed |
+| Browser tests (incl. concierge on desktop, tablet and mobile) | 121 passed |
+| `npm run db:verify`, including the AI budget closed to anonymous callers | Pass |
+| Concierge at widths 1280, 390 and 320: axe, overflow, console errors | No problems found, apart from one small control, since enlarged |
+
+A small live check followed, run locally by the owner with a free-tier key. English and Khmer searches reached Gemini. It exposed four faults, since fixed and covered by tests: omitted city and budget, Khmer letter spacing and relabelled earlier replies, a district kept after "Any location", and the short name "tk". Google answered one request with 503.
+
+The sections below are earlier results.
 
 ### Phase 5 production verification, 2026-12-04
 
@@ -286,8 +392,8 @@ The hosted project was also verified in Phase 3 (read-only: 9 health checks, 35 
 | 3 | Supabase and PostgreSQL: listings and security | Done |
 | 4 | Lead capture and Telegram notifications | Done |
 | 5 | Administration dashboard, CRM and analytics | Done |
-| 6 | SEO and audits (Vercel deployment is already live) | Planned |
-| Later | Gemini API: AI assistance | Optional |
+| 6 | Bilingual AI property concierge | Built; awaiting review, live testing and deployment |
+| 7 | Final SEO, performance, security and deployment audit | Planned |
 
 Details are in [PROJECT_PLAN.md](PROJECT_PLAN.md).
 

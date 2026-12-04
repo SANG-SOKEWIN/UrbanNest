@@ -19,6 +19,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"ai_usage": {
+                  Row: {
+                    "bucket": string,"day": string,"used": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"day": string,"used"?: number
+                  }
+                  Update: {
+                    "bucket"?: string,"day"?: string,"used"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"amenities": {
                   Row: {
                     "created_at": string,"id": number,"name": string,"updated_at": string
@@ -233,6 +247,9 @@ isOneToOne: false
 { Args: { "p_id": string,"p_max_attempts"?: number }; Returns: {
               "kind": Database["public"]['Enums']["lead_kind"],"preferred_date": string,"preferred_time": string,"property_title": string,"reference": string,"status": string,"submitted_at": string
             }[]
+                           },
+"consume_ai_quota":
+{ Args: { "p_minute_limit": number,"p_pool": string,"p_pool_limit": number,"p_visitor": string,"p_visitor_limit": number }; Returns: boolean
                            },
 "current_agent_id":
 { Args: Record<PropertyKey, never>; Returns: string

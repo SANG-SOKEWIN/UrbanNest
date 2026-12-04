@@ -9,6 +9,8 @@ interface Props {
   kind: "viewing" | "agent" | "consultation";
   /** The home being asked about, if any. */
   property?: { id: string; title: string };
+  /** Search preferences to start the message with. Never personal details. */
+  initialMessage?: string;
   trigger: ReactNode;
   variant?: "primary" | "light" | "outline";
   className?: string;
@@ -16,7 +18,7 @@ interface Props {
 
 const titles = { viewing: "Request a viewing", agent: "Contact an agent", consultation: "Request a consultation" };
 
-export function EnquiryDialog({ kind, property, trigger, variant, className }: Props) {
+export function EnquiryDialog({ kind, property, initialMessage, trigger, variant, className }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   // A new form is mounted after a finished one, while half-typed forms are kept.
   const [round, setRound] = useState(0);
@@ -37,7 +39,7 @@ export function EnquiryDialog({ kind, property, trigger, variant, className }: P
         {trigger}
       </Button>
       <Dialog ref={dialog} title={titles[kind]} variant="sheet">
-        <EnquiryForm key={round} kind={kind === "agent" ? "property" : kind} property={property} />
+        <EnquiryForm key={`${round}-${initialMessage ?? ""}`} kind={kind === "agent" ? "property" : kind} property={property} initialMessage={initialMessage} />
       </Dialog>
     </>
   );

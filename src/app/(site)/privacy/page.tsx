@@ -8,6 +8,7 @@ const sections = [
   ["Authorised testing", "With a valid code, the name, phone number, optional email, message, preferences and consent time are stored in a Supabase database. A Telegram alert tells the project owner that a request arrived. It contains a reference, the request type, the property, any preferred viewing time, the submission time and status, and no contact details or message."],
   ["Retention", "Stored requests are deleted automatically after 30 days."],
   ["Abuse protection", "A one-way code derived from your network address is kept for up to about a day to limit repeated submissions."],
+  ["UrbanNest Concierge", "The chat is not saved by UrbanNest. By default your messages are understood by our own server. AI understanding is optional, only for people aged 18 or over, and only when you agree: your message, a few earlier messages and your search preferences are then sent to Google Gemini on its free tier. Google may use that content to improve its products and human reviewers may read it. Do not type personal or confidential information. It is not offered in the European Economic Area, Switzerland or the United Kingdom. Counts of AI requests, linked to a one-way code from your network address, are kept for about a week."],
   ["Favorites", "Saved homes are kept in your own browser, not on our server."],
 ];
 

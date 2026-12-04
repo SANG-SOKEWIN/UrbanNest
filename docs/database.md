@@ -215,3 +215,10 @@ erDiagram
     agent_profiles |o--o{ lead_events : "acted"
     agent_profiles |o--o{ viewing_requests : "attends"
 ```
+
+## Phase 6 changes (`20261206090000_ai_usage.sql`)
+
+Additive.
+
+- `ai_usage` (day, bucket, used): counters for AI requests. Row Level Security on, no access for anonymous or signed-in users.
+- `consume_ai_quota`: executable only by `service_role`. Checks the visitor, pool and per-minute limits together and counts nothing if any refuses. Days follow Pacific time. Rows older than seven days are deleted when it runs.

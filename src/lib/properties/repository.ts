@@ -28,6 +28,8 @@ function cached<A extends unknown[], R>(name: string, load: (...args: A) => Prom
 
 export const searchProperties = (query: SearchQuery) => queries.searchProperties(db(), query);
 
+export const getAmenityText = (ids: string[]) => queries.getAmenityText(db(), ids);
+
 export const getSummariesByIds = (ids: string[]) => queries.getSummariesByIds(db(), ids);
 
 export const getFeaturedProperties = cached("featured", () => queries.getFeaturedProperties(db()));

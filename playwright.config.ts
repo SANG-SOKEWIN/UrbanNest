@@ -5,6 +5,7 @@ const port = 3100;
 const failurePort = 3101;
 export const proxyPort = 3199;
 export const telegramPort = 3198;
+export const geminiPort = 3197;
 export const accessCode = "e2e-only-access-code";
 export const retrySecret = "e2e-only-retry-secret-0123456789abcdef";
 
@@ -17,6 +18,15 @@ const testEnv = {
   TELEGRAM_CHAT_ID: "1",
   TELEGRAM_API_BASE_URL: `http://127.0.0.1:${telegramPort}`,
   NOTIFICATION_RETRY_SECRET: retrySecret,
+  // Gemini is always a local stand-in here, whatever .env.local contains.
+  GEMINI_API_KEY: "stub-key",
+  GEMINI_API_BASE_URL: `http://127.0.0.1:${geminiPort}`,
+  CONCIERGE_AI_MODE: "public",
+  CONCIERGE_DAILY_BUDGET: "5000",
+  CONCIERGE_VISITOR_DAILY_LIMIT: "5000",
+  CONCIERGE_PER_MINUTE_LIMIT: "5000",
+  CONCIERGE_TESTER_CODE: "e2e-only-tester-code",
+  CONCIERGE_TESTER_DAILY_BUDGET: "5000",
 };
 
 /**
@@ -37,13 +47,14 @@ export default defineConfig({
     { name: "database-failure", testMatch: /database-failure/, use: { baseURL: `http://localhost:${failurePort}` } },
   ],
   webServer: [
+    { command: `node tests/e2e/gemini-stub.mjs ${geminiPort}`, url: `http://127.0.0.1:${geminiPort}/requests`, reuseExistingServer: false },
     { command: `node tests/e2e/telegram-stub.mjs ${telegramPort}`, url: `http://127.0.0.1:${telegramPort}/messages`, reuseExistingServer: false },
     { command: `npm run start -- -p ${port}`, url: `http://localhost:${port}/credits`, reuseExistingServer: false, env: testEnv },
     {
       command: `npm run start -- -p ${failurePort}`,
       url: `http://localhost:${failurePort}/credits`,
       reuseExistingServer: false,
-      env: { ...testEnv, TELEGRAM_NOTIFICATIONS_ENABLED: "false", SUPABASE_URL: `http://127.0.0.1:${proxyPort}` },
+      env: { ...testEnv, CONCIERGE_AI_MODE: "off", TELEGRAM_NOTIFICATIONS_ENABLED: "false", SUPABASE_URL: `http://127.0.0.1:${proxyPort}` },
     },
   ],
 });
