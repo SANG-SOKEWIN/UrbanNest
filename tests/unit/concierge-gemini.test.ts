@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { aiConfig } from "@/lib/concierge/config";
 import { interpret, readUnderstanding, RESPONSE_SCHEMA } from "@/lib/concierge/gemini";
 import { parseMessage } from "@/lib/concierge/parse";
-import { fillGaps } from "@/lib/concierge/understanding";
+import { fillGaps, mergeCriteria } from "@/lib/concierge/understanding";
 import { looksPersonal, regionAllowed } from "@/lib/concierge/guard";
 import type { Catalogue } from "@/lib/concierge/recommend";
 import { respond, type Dependencies } from "@/lib/concierge/service";
@@ -160,5 +160,16 @@ describe("criteria the model leaves out", () => {
     const filled = fillGaps(model({ location: "Siem Reap" }, { clear: ["maxPrice"] }), parsed);
     expect(filled.criteria.location).toBe("Siem Reap");
     expect(filled.criteria.maxPrice).toBeUndefined();
+  });
+});
+
+describe('"any location"', () => {
+  const district = { ...emptyCriteria, status: "rent" as const, location: "Phnom Penh" as const, district: "Tuol Kork", type: "Apartment" as const };
+
+  it("drops the district along with the city, even if the model misses the request", () => {
+    expect(mergeCriteria(district, {}, ["location"])).toMatchObject({ location: null, district: null, status: "rent", type: "Apartment" });
+    const model = { lang: "en" as const, intent: "search" as const, criteria: {}, clear: [], compare: [], faq: null };
+    const filled = fillGaps(model, parseMessage("Any location"));
+    expect(mergeCriteria(district, filled.criteria, filled.clear)).toMatchObject({ location: null, district: null });
   });
 });

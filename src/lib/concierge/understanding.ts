@@ -62,13 +62,16 @@ export function fillGaps(model: Understanding, parsed: Understanding): Understan
   const gaps = Object.entries(parsed.criteria).filter(
     ([key, value]) => value !== null && !(key in model.criteria) && !model.clear.includes(key as keyof Criteria),
   );
-  return { ...model, criteria: { ...Object.fromEntries(gaps), ...model.criteria } };
+  const clear = [...new Set([...model.clear, ...parsed.clear.filter((key) => !(key in model.criteria))])];
+  return { ...model, clear, criteria: { ...Object.fromEntries(gaps), ...model.criteria } };
 }
 
 /** Context carries forward; a new value replaces an old one; `clear` removes. */
 export function mergeCriteria(previous: Criteria, next: Partial<Criteria>, clear: (keyof Criteria)[] = []): Criteria {
   const merged = { ...previous };
-  for (const key of clear) if (KEYS.includes(key)) Object.assign(merged, { [key]: emptyCriteria[key] });
+  // A district is part of a location, so "any location" drops both.
+  const dropped = clear.includes("location") ? [...clear, "district" as const] : clear;
+  for (const key of dropped) if (KEYS.includes(key)) Object.assign(merged, { [key]: emptyCriteria[key] });
   // Sale prices and monthly rents are different quantities: switching drops old bounds.
   if (next.status && previous.status && next.status !== previous.status) {
     merged.minPrice = null;
