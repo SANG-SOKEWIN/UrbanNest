@@ -1,7 +1,9 @@
 export const site = {
   name: "UrbanNest Cambodia",
+  /** The public address, used for canonical links, the sitemap and sharing previews. */
+  url: process.env.SITE_URL || "https://urbannest-five.vercel.app",
   description:
-    "Discover considered homes in Phnom Penh, Siem Reap, Kampot and Sihanoukville. A fictional portfolio project.",
+    "Portfolio demonstration of a Cambodian property website. The company, listings and prices are fictional.",
   // .example is a reserved domain, so this can never reach a real inbox.
   email: "hello@urbannest.example",
   nav: [

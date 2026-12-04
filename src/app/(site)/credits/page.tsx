@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { locationCredits, unsplashCredits } from "@/data/credits";
 
-export const metadata: Metadata = { title: "Image credits" };
+export const metadata: Metadata = { title: "Image credits", description: "Sources and licences of the photographs used in this demonstration.", alternates: { canonical: "/credits" } };
 
 const link = "underline underline-offset-4 hover:text-forest hover:decoration-2";
 

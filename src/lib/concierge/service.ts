@@ -27,7 +27,7 @@ export async function respond(raw: unknown, deps: Dependencies): Promise<Turn> {
   const clean = (value: unknown) => (typeof value === "string" ? value.replace(/[^\P{Cc}\n]/gu, "").trim().slice(0, MAX_MESSAGE) : "");
   const message = clean(input.message);
   const previous = cleanCriteria(input.criteria);
-  const history = (Array.isArray(input.history) ? input.history : []).map(clean).filter((h) => h && !looksPersonal(h)).slice(-MAX_HISTORY);
+  const history = (Array.isArray(input.history) ? input.history : []).slice(-MAX_HISTORY).map(clean).filter((h) => h && !looksPersonal(h));
   const chosen = input.lang === "en" || input.lang === "km" ? input.lang : null;
 
   const { config } = deps;

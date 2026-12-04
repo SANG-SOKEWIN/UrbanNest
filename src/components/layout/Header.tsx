@@ -57,7 +57,7 @@ export function Header() {
       }`}
     >
       <div className="container-page flex h-[calc(var(--spacing-header)-1px)] items-center justify-between">
-        <Link href="/" aria-label={`${site.name} home`} className="flex min-h-12 items-center"><Wordmark /></Link>
+        <Link href="/" className="flex min-h-12 items-center"><Wordmark /><span className="sr-only"> home</span></Link>
         <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-10">
           {site.nav.map((item) => (
             <Link
