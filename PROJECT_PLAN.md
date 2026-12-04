@@ -69,16 +69,17 @@ Visual direction approved; these changes polish it.
 - [x] Dashboard redesign
 - [x] Hosted migrations applied, administrator created, deployed; core lead and appointment flow verified
 
-### Phase 6: Bilingual AI property concierge (awaiting review)
+### Phase 6: Bilingual AI property concierge (deployed, AI off)
 Brief: [docs/phase6-brief.md](docs/phase6-brief.md).
 - [x] 6A Chat interface
 - [x] 6B Qualification and database retrieval
 - [x] 6C Gemini integration and bilingual replies
 - [x] 6D Guided search and links to favorites and enquiry forms
 - [x] 6E Usage limits, consent, privacy and tests
-- [ ] Owner review, including Khmer wording
-- [ ] Owner configures a free API key; approved live English and Khmer tests
-- [ ] Hosted migration and deployment, after approval
+- [x] Owner configured a free API key; small local live check in English and Khmer
+- [x] Merged and deployed with AI off
+- [ ] Khmer wording reviewed
+- [ ] Hosted migration and AI settings, if AI is to be enabled live
 
 ### Phase 7: Final audit
 - SEO metadata and social preview image

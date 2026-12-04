@@ -10,7 +10,7 @@ export const UI = {
     reset: "Start over",
     welcome: "Hello. Tell me what kind of home you are looking for, in English or Khmer, and I will search our listings.",
     starters: [
-      "Find a villa in Phnom Penh under $300,000",
+      "Find a villa in Phnom Penh under $700,000",
       "Show me apartments available for rent",
       "Compare properties in Kampot and Siem Reap",
       "Find a three-bedroom family home",
@@ -56,7 +56,7 @@ export const UI = {
     reset: "ចាប់ផ្ដើមម្ដងទៀត",
     welcome: "សួស្ដី។ សូមប្រាប់ខ្ញុំអំពីផ្ទះដែលអ្នកកំពុងស្វែងរក ជាភាសាខ្មែរ ឬអង់គ្លេស ខ្ញុំនឹងស្វែងរកក្នុងបញ្ជីអចលនទ្រព្យរបស់យើង។",
     starters: [
-      "រកវីឡានៅភ្នំពេញ តម្លៃក្រោម $300,000",
+      "រកវីឡានៅភ្នំពេញ តម្លៃក្រោម $700,000",
       "បង្ហាញអាផាតមិនសម្រាប់ជួល",
       "ប្រៀបធៀបអចលនទ្រព្យនៅកំពត និងសៀមរាប",
       "រកផ្ទះបន្ទប់គេង 3 សម្រាប់គ្រួសារ",
