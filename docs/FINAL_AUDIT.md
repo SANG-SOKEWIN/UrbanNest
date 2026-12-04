@@ -111,3 +111,27 @@ demonstration it has no known critical or high issue, subject to production veri
 3. Prepare the v1.0.0 release for approval.
 4. Optional: repository topics `nextjs`, `typescript`, `supabase`, `tailwindcss`, `telegram-bot`,
    `gemini-api`, `real-estate`, `portfolio-project`.
+
+## Commits on `feature/production-readiness`
+
+| Commit | Milestone |
+| --- | --- |
+| `de42f6d` | 7A: brief and baseline |
+| `27bde8a` | 7B: SEO and performance |
+| `c2c60a4` | 7C: accessibility fix |
+| `779ddd8` | 7D: security headers and tests |
+| `eaf1bc0` and later | 7F: documentation |
+
+7E (regression testing) changed no code: the full suite was run on the finished branch.
+
+## Project structure
+
+```
+src/app/            (site) public pages · admin · demo/admin · api · sitemap, robots, icons
+src/components/     concierge, detail, discovery, enquiry, admin, layout, property, seo, ui
+src/lib/            properties, enquiries, admin, concierge, demo, supabase
+supabase/migrations/  schema
+scripts/            seed, verify, admin, telegram
+tests/              unit, integration, e2e
+docs/               reference, reports, screenshots
+```
