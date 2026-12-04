@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is deployed. Its core lead and appointment flow is verified on the live site; property editing, uploads, alert retry and CSV export have been tested locally only. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. Phase 6 (bilingual property concierge) is built and tested locally with a stand-in for Gemini. It is **not deployed and public AI is off**; live Gemini use has had only a small local check. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is deployed. Its core lead and appointment flow is verified on the live site; property editing, uploads, alert retry and CSV export have been tested locally only. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. Phase 6 (bilingual property concierge) is deployed with **AI switched off on the live site**, so visitors get basic and guided search. Live Gemini use has had only a small local check. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -25,7 +25,7 @@ Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. P
 - Demo mode for public visitors (nothing stored); authorised testers can save real records
 - Telegram alerts without contact details, with delivery logs and retry
 - Designed 404 pages, loading and error states
-- UrbanNest Concierge: English and Khmer property chat, answering from the database, with a guided search that needs no AI (not yet deployed)
+- UrbanNest Concierge: English and Khmer property chat, answering from the database, with a guided search that needs no AI
 
 ## Routes
 
@@ -335,6 +335,8 @@ Local Supabase stack; Gemini and Telegram were stand-ins in the automated tests.
 
 A small live check followed, run locally by the owner with a free-tier key. English and Khmer searches reached Gemini. It exposed four faults, since fixed and covered by tests: omitted city and budget, Khmer letter spacing and relabelled earlier replies, a district kept after "Any location", and the short name "tk". Google answered one request with 503.
 
+After merging, the live site was checked on 2026-12-04: the home, listings, privacy, demo dashboard and sign-in pages load, and one basic concierge search ran with AI off. Migration `20261206090000_ai_usage.sql` has **not** been applied to the hosted database; it is required before enabling AI there.
+
 The sections below are earlier results.
 
 ### Phase 5 production verification, 2026-12-04
@@ -392,7 +394,7 @@ The hosted project was also verified in Phase 3 (read-only: 9 health checks, 35 
 | 3 | Supabase and PostgreSQL: listings and security | Done |
 | 4 | Lead capture and Telegram notifications | Done |
 | 5 | Administration dashboard, CRM and analytics | Done |
-| 6 | Bilingual AI property concierge | Built; awaiting review, live testing and deployment |
+| 6 | Bilingual AI property concierge | Deployed; AI off on the live site |
 | 7 | Final SEO, performance, security and deployment audit | Planned |
 
 Details are in [PROJECT_PLAN.md](PROJECT_PLAN.md).
