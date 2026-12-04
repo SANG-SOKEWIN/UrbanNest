@@ -42,7 +42,7 @@ lead through the pipeline and schedule viewings, and the database refuses overla
 
 ## AI-assisted development and my role
 
-Claude Code (an AI coding assistant) wrote the code, tests and documentation from my briefs.
+An AI coding assistant wrote the code, tests and documentation from my briefs.
 I defined requirements and constraints, set up the accounts and secrets (GitHub, Supabase,
 Vercel, Telegram, Google AI Studio), approved every push and deployment, and tested the product
 by hand. My testing found real defects, for example Khmer text spaced letter by letter, replies
