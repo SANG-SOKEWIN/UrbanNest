@@ -81,7 +81,7 @@ Brief: [docs/phase6-brief.md](docs/phase6-brief.md).
 - [ ] Khmer wording reviewed
 - [x] Hosted migration applied; public AI enabled and checked on the live site
 
-### Phase 7: Final production readiness audit (local work complete)
+### Phase 7: Final production readiness audit
 Brief: [docs/phase7-brief.md](docs/phase7-brief.md). Report: [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md).
 - [x] 7A Baseline
 - [x] 7B SEO and performance
@@ -89,7 +89,7 @@ Brief: [docs/phase7-brief.md](docs/phase7-brief.md). Report: [docs/FINAL_AUDIT.m
 - [x] 7D Security and AI review
 - [x] 7E Regression testing
 - [x] 7F Documentation and portfolio notes
-- [ ] 7G Production verification, after approval to push, merge and deploy
+- [x] 7G Live site verified (Vercel logs and settings still to be reviewed)
 - [ ] v1.0.0 release, after approval
 
 ## Possible future work
