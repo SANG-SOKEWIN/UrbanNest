@@ -1,4 +1,4 @@
-# v1.0.0 (draft, awaiting approval)
+# v1.0.0, released 2026-12-04
 
 First complete release of UrbanNest Cambodia, a fictional real estate portfolio demonstration
 built with AI assistance.

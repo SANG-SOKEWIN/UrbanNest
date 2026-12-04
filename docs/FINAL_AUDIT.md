@@ -70,6 +70,17 @@ Accessibility and best practices 100 on all of these. SEO 100, except 63 on the 
 
 Not exercised: signing in, saving an enquiry, Telegram, and a new AI request.
 
+### Owner's checks after release, 2026-12-04
+
+| Check | Result |
+| --- | --- |
+| Signed-in admin dashboard, leads and analytics pages | Loaded without errors |
+| Vercel runtime logs, a 30-minute window ending about 15:16 | No error or fatal entries; one warning |
+
+The warning was `Failed to find Server Action` on a lead page. The likely cause is a tab opened
+before a newer deployment; this was not confirmed. It did not recur in that window. Saving changes
+and signing out were not checked.
+
 ## Issues found and fixed
 
 | Issue | Fix |
@@ -103,7 +114,7 @@ stand-ins for Gemini and Telegram.
 | Region and HTTPS | Responses served from `hnd1`; HSTS present |
 | Variables | Names seen in the owner's screenshot: concierge, Gemini, enquiry, Telegram and Supabase secret entries |
 | Live health | `db:verify` 16 of 16 on 2026-12-04, before this phase's code |
-| **Not checked** | Vercel build and runtime logs, framework setting, preview variable separation, deployment protection |
+| **Not checked** | Vercel build logs, framework setting, preview variable separation, deployment protection |
 
 Deployment changes in this branch: response headers, AVIF images, optional `SITE_URL`. No
 database migration and no new required variable.
@@ -114,7 +125,7 @@ database migration and no new required variable.
 
 | Priority | Issue |
 | --- | --- |
-| Medium | Vercel logs and project settings not reviewed |
+| Medium | Vercel build logs and project settings not reviewed; runtime logs seen for 30 minutes only |
 | Medium | Public AI chat versus Google's "not for consumer use" and under-18 terms ([concierge.md](concierge.md#concierge-limitations)). The owner was told and chose on 2026-12-04 to keep it public |
 | Medium | Safari, Firefox, physical devices and screen readers untested |
 | Medium | Several production paths never exercised: dashboard editing, upload, alert retry, CSV export, tester property and consultation enquiries |
@@ -132,8 +143,11 @@ demonstration it has no known critical or high issue, subject to production veri
 
 ## Remaining steps
 
-1. Review Vercel logs and settings (needs the owner's sign-in).
-2. Approve the [v1.0.0 release](RELEASE_NOTES.md).
+[v1.0.0](https://github.com/SANG-SOKEWIN/UrbanNest/releases/tag/v1.0.0) was published on
+2026-12-04 ([notes](RELEASE_NOTES.md)).
+
+1. Review Vercel build logs and settings (needs the owner's sign-in).
+2. Have a Khmer speaker review the wording.
 3. Optional: repository topics `nextjs`, `typescript`, `supabase`, `tailwindcss`, `telegram-bot`,
    `gemini-api`, `real-estate`, `portfolio-project`.
 
