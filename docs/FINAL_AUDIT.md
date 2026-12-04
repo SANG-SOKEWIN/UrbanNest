@@ -89,7 +89,7 @@ database migration and no new required variable.
 | --- | --- |
 | Medium | Phase 7 code is not deployed or verified in production |
 | Medium | Vercel logs and project settings not reviewed |
-| Medium | Public AI chat versus Google's "not for consumer use" and under-18 terms ([concierge.md](concierge.md#concierge-limitations)) |
+| Medium | Public AI chat versus Google's "not for consumer use" and under-18 terms ([concierge.md](concierge.md#concierge-limitations)). The owner was told and chose on 2026-12-04 to keep it public |
 | Medium | Safari, Firefox, physical devices and screen readers untested |
 | Medium | Several production paths never exercised: dashboard editing, upload, alert retry, CSV export, tester property and consultation enquiries |
 | Medium | Khmer wording not reviewed by a native speaker |
