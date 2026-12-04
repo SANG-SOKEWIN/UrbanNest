@@ -173,3 +173,16 @@ describe('"any location"', () => {
     expect(mergeCriteria(district, filled.criteria, filled.clear)).toMatchObject({ location: null, district: null });
   });
 });
+
+describe("district short names", () => {
+  it("reads them in any case and in Khmer", () => {
+    for (const message of ["tk", "house in TK", "toul kork", "ទួលគោក"]) expect(parseMessage(message).criteria.district, message).toBe("Tuol Kork");
+    expect(parseMessage("ttp apartment").criteria.district).toBe("Toul Tompoung");
+    expect(parseMessage("thanks for the tks").criteria.district).toBeUndefined();
+  });
+
+  it("searches the district even when the model does not recognise it", () => {
+    const model = { lang: "en" as const, intent: "offtopic" as const, criteria: {}, clear: [], compare: [], faq: null };
+    expect(fillGaps(model, parseMessage("tk"))).toMatchObject({ intent: "search", criteria: { district: "Tuol Kork" } });
+  });
+});

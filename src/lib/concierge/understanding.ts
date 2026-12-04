@@ -58,6 +58,8 @@ export function cleanCriteria(raw: unknown): Criteria {
  * wherever it gave a value, and anything it asked to clear stays cleared.
  */
 export function fillGaps(model: Understanding, parsed: Understanding): Understanding {
+  // A bare district name such as "tk" is a search, even if the model did not recognise it.
+  if (model.intent === "offtopic" && parsed.criteria.district) return { ...model, intent: "search", criteria: parsed.criteria };
   if (model.intent !== "search" && model.intent !== "compare") return model;
   const gaps = Object.entries(parsed.criteria).filter(
     ([key, value]) => value !== null && !(key in model.criteria) && !model.clear.includes(key as keyof Criteria),

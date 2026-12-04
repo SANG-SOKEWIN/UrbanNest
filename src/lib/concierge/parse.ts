@@ -7,6 +7,18 @@ const KHMER_DIGITS = "០១២៣៤៥៦៧៨៩";
 export const westernDigits = (text: string) => text.replace(/[០-៩]/g, (d) => String(KHMER_DIGITS.indexOf(d)));
 export const detectLang = (text: string): Lang => ((text.match(/[ក-៿]/g)?.length ?? 0) >= 3 ? "km" : "en");
 
+/** Short names, other spellings and Khmer names people use for Phnom Penh districts. */
+const DISTRICT_ALIASES: [string, RegExp][] = [
+  ["Tuol Kork", /\btk\b|\bt(ou|uo)l ?k(or|ou)k\b|ទួលគោក/i],
+  ["Boeung Keng Kang", /\bbkk ?[123]?\b|បឹងកេងកង/i],
+  ["Toul Tompoung", /\bttp\b|russian market|ទួលទំពូង/i],
+  ["Tonle Bassac", /\bbassac\b|ទន្លេបាសាក់/i],
+  ["Daun Penh", /\bdoun ?penh\b|ដូនពេញ/i],
+  ["Chroy Changvar", /ជ្រោយចង្វារ/],
+  ["Sen Sok", /\bsensok\b|សែនសុខ/i],
+  ["Koh Pich", /diamond island|កោះពេជ្រ/i],
+];
+
 const PLACES: [Location, RegExp][] = [
   ["Phnom Penh", /phnom ?penh|\bpp\b|ភ្នំពេញ/i],
   ["Siem Reap", /siem ?reap|angkor|សៀមរាប/i],
@@ -96,7 +108,7 @@ export function parseMessage(message: string): Understanding {
     ...(clear.includes("minPrice") ? {} : budget(text)),
     amenities: AMENITY_WORDS.filter(([, p]) => p.test(text)).map(([a]) => a),
   };
-  const district = DISTRICTS.find((d) => text.toLowerCase().includes(d.toLowerCase())) ?? (/\bbkk ?1?\b/i.test(text) ? "Boeung Keng Kang" : undefined);
+  const district = DISTRICTS.find((d) => text.toLowerCase().includes(d.toLowerCase())) ?? DISTRICT_ALIASES.find(([, p]) => p.test(text))?.[0];
   if (district) criteria.district = district;
   const beds = rooms(text, "bed(?:room)?s?|br\\b", "បន្ទប់គេង");
   const baths = rooms(text, "bath(?:room)?s?", "បន្ទប់ទឹក");
