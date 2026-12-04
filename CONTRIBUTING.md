@@ -3,7 +3,7 @@
 ## Branches
 
 - `main` always passes every check.
-- Major features are developed on a branch: `feat/<name>`, `fix/<name>`, `docs/<name>` or `chore/<name>`.
+- Major features are developed on a branch: `feat/<name>` or `feature/<name>`, `fix/<name>`, `docs/<name>` or `chore/<name>`.
 - Merge into `main` only after the checks pass and the change has been reviewed.
 
 ## Commits
@@ -15,7 +15,7 @@
 ## Before committing
 
 ```bash
-npm run db:start
+npm run db:start   # export the local URL and keys first if .env.local points at a hosted project
 npm run check   # lint, type check, unit, database and browser tests (includes a build)
 ```
 
