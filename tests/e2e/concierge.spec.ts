@@ -60,6 +60,11 @@ test("an English request returns database listings with working actions", async 
   await expect(page).toHaveURL("/properties/frangipani-villa");
 });
 
+test("the open panel adds no second page banner", async ({ page }) => {
+  await open(page, "decline");
+  await expect(page.getByRole("banner", { includeHidden: true })).toHaveCount(1);
+});
+
 test("public mode keeps the tester code optional and out of the way", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open UrbanNest Concierge" }).click();

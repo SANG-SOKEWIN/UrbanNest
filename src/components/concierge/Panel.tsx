@@ -138,7 +138,8 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
       className={`${khmer.variable} fixed inset-0 z-40 m-0 h-dvh max-h-none w-full max-w-none flex-col bg-ivory p-0 text-charcoal shadow-2xl shadow-black/30 open:flex sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(42rem,calc(100dvh-3rem))] sm:w-[25rem] sm:border sm:border-line`}
       style={{ fontFamily: "var(--font-manrope), var(--font-khmer), system-ui, sans-serif" }}
     >
-      <header className="flex items-center gap-1 bg-forest-deep py-2 pr-2 pl-4 text-ivory">
+      {/* Not <header>: beside the page that would announce a second page banner. */}
+      <div className="flex items-center gap-1 bg-forest-deep py-2 pr-2 pl-4 text-ivory">
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-sans text-[0.9375rem] font-bold">{text.title}</h2>
           <p className="truncate text-xs text-ivory/80">{text.subtitle}</p>
@@ -148,7 +149,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
         </button>
         <button type="button" aria-label={text.reset} title={text.reset} className={iconButton} onClick={reset}><RotateCcw aria-hidden size={18} /></button>
         <button type="button" aria-label={text.close} className={iconButton} onClick={() => dialog.current?.close()}><X aria-hidden size={20} /></button>
-      </header>
+      </div>
 
       <p role="status" aria-live="polite" className="border-b border-line bg-sand px-4 py-1.5 text-xs leading-5">
         {ai ? text.status[ai.mode === "on" ? "on" : ai.reason] : offer && !offer.offered ? text.status[offer.region ? "off" : "region"] : text.demo}
