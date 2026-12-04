@@ -7,8 +7,11 @@ const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "6
 const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
-  title: { default: `${site.name} | Considered homes`, template: `%s | ${site.name}` },
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} | Portfolio demo`, template: `%s | ${site.name}` },
   description: site.description,
+  openGraph: { type: "website", siteName: `${site.name} (fictional demo)`, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

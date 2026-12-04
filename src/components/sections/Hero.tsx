@@ -9,7 +9,8 @@ export function Hero() {
           src="/images/editorial/hero.jpg"
           alt="Contemporary timber and glass home lit at dusk beneath a large tree"
           fill
-          preload
+          loading="eager"
+          fetchPriority="high"
           // On narrow screens the cover crop renders the photo far wider than the viewport.
           sizes="(max-width: 767px) 260vw, (max-width: 1023px) 130vw, 100vw"
           className="object-cover"

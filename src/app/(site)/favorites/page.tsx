@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FavoritesView } from "@/components/favorites/FavoritesView";
 
-export const metadata: Metadata = { title: "Saved homes" };
+export const metadata: Metadata = { title: "Saved homes", robots: { index: false } };
 
 export default function FavoritesPage() {
   return (

@@ -8,7 +8,9 @@ import { Gallery } from "@/components/detail/Gallery";
 import { ShareButton } from "@/components/detail/ShareButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PropertyCard } from "@/components/property/PropertyCard";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { site } from "@/data/site";
 import { availabilityLabel, formatDate, formatPrice } from "@/lib/format";
 import { getPropertyBySlug, getRelatedProperties } from "@/lib/properties/repository";
 import { propertiesHref } from "@/lib/search";
@@ -23,7 +25,13 @@ async function findProperty(params: PageProps<"/properties/[slug]">["params"]) {
 export async function generateMetadata({ params }: PageProps<"/properties/[slug]">): Promise<Metadata> {
   const property = await findProperty(params);
   if (!property) return { title: "Home not found" };
-  return { title: `${property.title}, ${property.location}`, description: property.description[0] };
+  const description = `Fictional demonstration listing. ${property.description[0]}`;
+  return {
+    title: `${property.title}, ${property.location}`,
+    description,
+    alternates: { canonical: `/properties/${property.slug}` },
+    openGraph: { type: "website", siteName: `${site.name} (fictional demo)`, url: `/properties/${property.slug}`, images: [{ url: property.cover.src, alt: property.cover.alt }] },
+  };
 }
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -61,6 +69,13 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[s
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [["Home", "/"], ["Properties", "/properties"], [property.title, `/properties/${property.slug}`]].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${site.url}${path}` })),
+        }}
+      />
       <div className="container-page pt-[calc(var(--spacing-header)+1rem)]">
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-x-2 text-sm text-stone">

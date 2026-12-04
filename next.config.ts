@@ -9,6 +9,8 @@ const local = supabase !== null && ["127.0.0.1", "localhost"].includes(supabase.
 
 const nextConfig: NextConfig = {
   images: {
+    // Smaller files where the browser supports AVIF.
+    formats: ["image/avif", "image/webp"],
     remotePatterns: supabase
       ? [{ protocol: supabase.protocol === "https:" ? "https" : "http", hostname: supabase.hostname, port: supabase.port, pathname: "/storage/v1/object/public/property-images/**" }]
       : [],

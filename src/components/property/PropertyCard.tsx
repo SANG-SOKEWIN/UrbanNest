@@ -10,9 +10,11 @@ interface Props {
   property: PropertySummary;
   /** Heading level, to keep the outline correct on each page. */
   as?: "h2" | "h3";
+  /** For the first card visible on load: fetch its photograph at once. */
+  eager?: boolean;
 }
 
-export function PropertyCard({ property: p, as: Heading = "h3" }: Props) {
+export function PropertyCard({ property: p, as: Heading = "h3", eager = false }: Props) {
   return (
     <article className="group relative flex h-full flex-col has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-8 has-[a:focus-visible]:outline-forest">
       <div className="relative aspect-[4/5] overflow-hidden bg-sand">
@@ -20,6 +22,8 @@ export function PropertyCard({ property: p, as: Heading = "h3" }: Props) {
           src={p.cover.src}
           alt={p.cover.alt}
           fill
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
           // Landscape sources in a portrait frame render about 1.9x wider than the card.
           sizes="(min-width: 1312px) 760px, (min-width: 1024px) 60vw, (min-width: 640px) 90vw, 180vw"
           className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"

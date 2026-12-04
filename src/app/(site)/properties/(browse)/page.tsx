@@ -7,7 +7,9 @@ import { parseQuery, propertiesHref } from "@/lib/search";
 
 export const metadata: Metadata = {
   title: "Properties",
-  description: "Search demonstration listings to buy or rent in Phnom Penh, Siem Reap, Kampot and Sihanoukville.",
+  // Filtered and paged views are variations of one page.
+  alternates: { canonical: "/properties" },
+  description: "Search fictional demonstration listings to buy or rent in Phnom Penh, Siem Reap, Kampot and Sihanoukville.",
 };
 
 export default async function PropertiesPage({ searchParams }: PageProps<"/properties">) {
@@ -28,7 +30,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
       </header>
       <Discovery query={query} total={total}>
         <div className="grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((p) => <PropertyCard key={p.id} property={p} as="h2" />)}
+          {items.map((p, i) => <PropertyCard key={p.id} property={p} as="h2" eager={i === 0} />)}
         </div>
         {items.length < total && (
           <div className="mt-16 flex flex-col items-center gap-4">
