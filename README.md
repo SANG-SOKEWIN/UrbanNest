@@ -99,11 +99,10 @@ are all optional and off by default.
 
 ## How this was built
 
-With AI assistance (Claude Code). The project owner wrote the requirements, set up accounts and
-secrets, tested, and approved each release; the AI wrote code, tests and documentation from those
-briefs. AI-assisted commits carry a `Co-Authored-By` trailer. Phases 1 and 2 were built before
-version control, so the first commits group finished code by area and are not a record of how it
-was written. History from then on follows the [workflow](CONTRIBUTING.md).
+Built with AI assistance. I wrote the requirements, set up the accounts and secrets, tested the
+product and approved each release; AI wrote the code, tests and documentation from my briefs.
+The earliest commits group work finished before version control was set up. See the
+[workflow](CONTRIBUTING.md).
 
 ## Images and licence
 
