@@ -38,7 +38,7 @@ test("nothing goes to the AI without agreement", async ({ page }, info) => {
 
 test("an English request returns database listings with working actions", async ({ page }) => {
   const panel = await open(page);
-  await panel.getByRole("button", { name: "Find a villa in Phnom Penh under $300,000" }).click();
+  await panel.getByRole("button", { name: "Find a villa in Phnom Penh under $700,000" }).click();
   await expect(panel.getByText("AI understanding is on")).toBeVisible();
   await expect(panel.getByRole("heading", { name: "The Frangipani Villa" })).toBeVisible();
   await expect(panel.getByText("$685,000", { exact: true })).toBeVisible();
