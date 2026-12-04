@@ -67,7 +67,8 @@ export function Blocks({ blocks, criteria, lang, onSend, onNavigate }: Props) {
   const note = preferenceNote(criteria);
 
   return (
-    <div className="mt-3 space-y-2">
+    // Each reply keeps the language it was written in, whatever the panel shows now.
+    <div lang={lang} className="mt-3 space-y-2">
       {blocks.map((block, i) => {
         if (block.kind === "text") return <p key={i} className="max-w-[90%] border border-line bg-white p-3 text-sm leading-6 break-words whitespace-pre-line">{block.text}</p>;
         if (block.kind === "options") {

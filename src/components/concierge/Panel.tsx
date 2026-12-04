@@ -12,7 +12,7 @@ import { UI } from "@/lib/concierge/ui-text";
 
 const khmer = Noto_Sans_Khmer({ subsets: ["khmer"], weight: ["400", "600"], variable: "--font-khmer", preload: false });
 
-export type Message = { from: "visitor"; text: string } | { from: "concierge"; blocks: Block[] };
+export type Message = { from: "visitor"; text: string } | { from: "concierge"; blocks: Block[]; lang: Lang };
 
 const hasKhmer = (text: string) => /[ក-៿]/.test(text);
 
@@ -65,9 +65,9 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
     try {
       const turn = await guidedSearch(wanted, lang);
       setCriteria(turn.criteria);
-      setMessages((m) => [...m, { from: "concierge", blocks: turn.blocks }]);
+      setMessages((m) => [...m, { from: "concierge", blocks: turn.blocks, lang }]);
     } catch {
-      setMessages((m) => [...m, { from: "concierge", blocks: [{ kind: "text", text: text.failed }] }]);
+      setMessages((m) => [...m, { from: "concierge", blocks: [{ kind: "text", text: text.failed }], lang }]);
     } finally {
       setBusy(false);
     }
@@ -97,7 +97,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
       setCriteria(turn.criteria);
       setDetected(turn.lang);
       setAi(turn.ai);
-      setMessages((m) => [...m, { from: "concierge", blocks: turn.blocks }]);
+      setMessages((m) => [...m, { from: "concierge", blocks: turn.blocks, lang: turn.lang }]);
     } catch {
       setFailed(message);
     } finally {
@@ -189,7 +189,7 @@ export function Panel({ open, onClose }: { open: boolean; onClose: () => void })
           message.from === "visitor" ? (
             <p key={i} className="mt-3 ml-auto w-fit max-w-[85%] bg-forest p-3 text-sm leading-6 break-words whitespace-pre-wrap text-ivory">{message.text}</p>
           ) : (
-            <Blocks key={i} blocks={message.blocks} criteria={criteria} lang={lang} onSend={send} onNavigate={leave} />
+            <Blocks key={i} blocks={message.blocks} criteria={criteria} lang={message.lang} onSend={send} onNavigate={leave} />
           ),
         )}
         {busy && <p role="status" className="mt-3 w-fit border border-line bg-white px-3 py-2 text-sm text-stone"><span className="motion-safe:animate-pulse">{text.thinking}…</span></p>}

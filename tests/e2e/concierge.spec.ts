@@ -81,6 +81,20 @@ test("replies in Khmer, and the language can be switched", async ({ page }) => {
   await expect(panel.getByRole("textbox", { name: "Describe the home you want" })).toBeVisible();
 });
 
+test("each reply keeps its language, and Khmer is not letter-spaced", async ({ page }) => {
+  const panel = await open(page);
+  await say(panel, "villa in Phnom Penh to buy");
+  await expect(panel.getByRole("button", { name: "Request viewing" })).toBeVisible();
+  await say(panel, "រកវីឡានៅភ្នំពេញ");
+  const khmer = panel.getByRole("button", { name: "ស្នើសុំមើលផ្ទះ" });
+  await expect(khmer).toBeVisible();
+  expect(await khmer.evaluate((e) => getComputedStyle(e).letterSpacing)).toBe("normal");
+  await expect(panel.getByRole("button", { name: "Request viewing" }), "the earlier English card").toBeVisible();
+  await say(panel, "villa in Phnom Penh to buy");
+  await expect(panel.getByRole("textbox", { name: "Describe the home you want" })).toBeVisible();
+  await expect(khmer, "the earlier Khmer card").toBeVisible();
+});
+
 test("keeps working through outages and unreadable answers", async ({ page }) => {
   const panel = await open(page);
   await say(panel, "outage: apartments to rent in Siem Reap");
