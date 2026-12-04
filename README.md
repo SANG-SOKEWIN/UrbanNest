@@ -187,7 +187,7 @@ Taken locally with the Gemini stand-in.
 
 ### Concierge limitations
 
-- Live use is limited to a local check on 2026-12-04 with one English and one Khmer search. Gemini first omitted the city and budget; every field is now required and the keyword parser fills gaps. The fallback model has not been called.
+- Live use is limited to a local check on 2026-12-04 with one English and one Khmer search. Gemini first omitted the city and budget; every field is now required and the keyword parser fills gaps. The fallback model has not been verified live.
 - Khmer wording needs review by a native speaker.
 - The keyword parser understands common phrasings only.
 - Amenities match listing text, so differently worded features can be missed. A move-in date is noted but not matched, because listings have no availability date.
@@ -322,16 +322,18 @@ Automated tests, run on 2026-12-03 against the **local** Supabase stack with fic
 
 ### Phase 6, 2026-12-04
 
-Local Supabase stack; Gemini and Telegram were stand-ins. No live Gemini request was made.
+Local Supabase stack; Gemini and Telegram were stand-ins in the automated tests.
 
 | Check | Result |
 | --- | --- |
 | `npm run check`: ESLint, type check, production build | Pass |
-| Unit tests | 121 passed |
+| Unit tests | 127 passed |
 | Database tests (incl. usage limits and their permissions) | 100 passed |
-| Browser tests (incl. concierge on desktop, tablet and mobile) | 118 passed |
+| Browser tests (incl. concierge on desktop, tablet and mobile) | 121 passed |
 | `npm run db:verify`, including the AI budget closed to anonymous callers | Pass |
 | Concierge at widths 1280, 390 and 320: axe, overflow, console errors | No problems found, apart from one small control, since enlarged |
+
+A small live check followed, run locally by the owner with a free-tier key. English and Khmer searches reached Gemini. It exposed four faults, since fixed and covered by tests: omitted city and budget, Khmer letter spacing and relabelled earlier replies, a district kept after "Any location", and the short name "tk". Google answered one request with 503.
 
 The sections below are earlier results.
 
