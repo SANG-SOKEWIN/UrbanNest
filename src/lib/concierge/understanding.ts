@@ -53,6 +53,18 @@ export function cleanCriteria(raw: unknown): Criteria {
   };
 }
 
+/**
+ * Adds criteria the keyword parser read plainly but the model left out. The model wins
+ * wherever it gave a value, and anything it asked to clear stays cleared.
+ */
+export function fillGaps(model: Understanding, parsed: Understanding): Understanding {
+  if (model.intent !== "search" && model.intent !== "compare") return model;
+  const gaps = Object.entries(parsed.criteria).filter(
+    ([key, value]) => value !== null && !(key in model.criteria) && !model.clear.includes(key as keyof Criteria),
+  );
+  return { ...model, criteria: { ...Object.fromEntries(gaps), ...model.criteria } };
+}
+
 /** Context carries forward; a new value replaces an old one; `clear` removes. */
 export function mergeCriteria(previous: Criteria, next: Partial<Criteria>, clear: (keyof Criteria)[] = []): Criteria {
   const merged = { ...previous };

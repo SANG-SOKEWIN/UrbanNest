@@ -9,7 +9,7 @@ import { looksPersonal } from "@/lib/concierge/guard";
 import { detectLang, parseMessage } from "@/lib/concierge/parse";
 import { answer, type Catalogue } from "@/lib/concierge/recommend";
 import { MAX_HISTORY, MAX_MESSAGE, type AiState, type AskInput, type Turn } from "@/lib/concierge/types";
-import { cleanCriteria, type Understanding } from "@/lib/concierge/understanding";
+import { cleanCriteria, fillGaps, type Understanding } from "@/lib/concierge/understanding";
 
 export interface Dependencies {
   catalogue: Catalogue;
@@ -45,7 +45,7 @@ export async function respond(raw: unknown, deps: Dependencies): Promise<Turn> {
     // A failure to check the budget counts as no budget.
     const permit = () => deps.consume(tester ? "tester" : "public").catch(() => false);
     const result = await interpret(config, { message, history, criteria: previous }, permit);
-    if (result.ok) understanding = result.understanding;
+    if (result.ok) understanding = fillGaps(result.understanding, understanding);
     else ai = { mode: "basic", reason: result.reason };
   }
 

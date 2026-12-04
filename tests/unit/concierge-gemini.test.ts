@@ -1,7 +1,9 @@
 /** Gemini is always mocked here; no request leaves the machine. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aiConfig } from "@/lib/concierge/config";
-import { interpret, readUnderstanding } from "@/lib/concierge/gemini";
+import { interpret, readUnderstanding, RESPONSE_SCHEMA } from "@/lib/concierge/gemini";
+import { parseMessage } from "@/lib/concierge/parse";
+import { fillGaps } from "@/lib/concierge/understanding";
 import { looksPersonal, regionAllowed } from "@/lib/concierge/guard";
 import type { Catalogue } from "@/lib/concierge/recommend";
 import { respond, type Dependencies } from "@/lib/concierge/service";
@@ -136,5 +138,27 @@ describe("a conversation turn", () => {
     await respond({ ...input, testerCode: "tester-code-123456" }, deps({ config: tester, consume }));
     await respond({ ...input, testerCode: "wrong-code-123456789" }, deps({ config: tester, consume }));
     expect(pools).toEqual(["tester", "public"]);
+  });
+});
+
+describe("criteria the model leaves out", () => {
+  const model = (criteria: object, extra: object = {}) => ({ lang: "en" as const, intent: "search" as const, criteria, clear: [], compare: [], faq: null, ...extra });
+
+  it("requires an answer for every field", () => {
+    expect(RESPONSE_SCHEMA.required).toEqual(Object.keys(RESPONSE_SCHEMA.properties));
+  });
+
+  // The live answer to this message on 2026-12-04 had no place and no budget.
+  it("takes a plainly stated place and budget from the keyword parser", () => {
+    const parsed = parseMessage("We're a family looking to buy a villa in Phnom Penh, and we can spend up to 700k");
+    expect(fillGaps(model({ status: "sale", type: "Villa" }), parsed).criteria).toMatchObject({ location: "Phnom Penh", maxPrice: 700_000 });
+    expect(fillGaps(model({}), parseMessage("ខ្ញុំចង់ជួលអាផាតមិននៅសៀមរាប")).criteria).toMatchObject({ location: "Siem Reap", status: "rent" });
+  });
+
+  it("never overrides the model or restores what it cleared", () => {
+    const parsed = parseMessage("villa in Kampot under 300k");
+    const filled = fillGaps(model({ location: "Siem Reap" }, { clear: ["maxPrice"] }), parsed);
+    expect(filled.criteria.location).toBe("Siem Reap");
+    expect(filled.criteria.maxPrice).toBeUndefined();
   });
 });

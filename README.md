@@ -6,7 +6,7 @@ A fictional real estate discovery and sales automation platform for Cambodia, bu
 
 ## Status
 
-Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is deployed. Its core lead and appointment flow is verified on the live site; property editing, uploads, alert retry and CSV export have been tested locally only. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. Phase 6 (bilingual property concierge) is built and tested locally with a stand-in for Gemini. It is **not deployed, public AI is off, and no live Gemini request has been made**. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Phases 1 (landing page), 2 (property discovery) and 3 (database) are complete. Phase 4 (enquiries and automation) is complete and verified on the live site with the hosted database and Telegram. Phase 5 (administration dashboard) is deployed. Its core lead and appointment flow is verified on the live site; property editing, uploads, alert retry and CSV export have been tested locally only. Phase 3 has been verified against both a local Supabase stack and a hosted Supabase project. Phase 6 (bilingual property concierge) is built and tested locally with a stand-in for Gemini. It is **not deployed and public AI is off**; live Gemini use has had only a small local check. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 **All listings are fictional demonstration data.** Photographs are illustrative.
 
@@ -187,7 +187,7 @@ Taken locally with the Gemini stand-in.
 
 ### Concierge limitations
 
-- No live Gemini request has been made: the request format, model names and Khmer understanding are unverified against the real service.
+- Live use is limited to a local check on 2026-12-04 with one English and one Khmer search. Gemini first omitted the city and budget; every field is now required and the keyword parser fills gaps. The fallback model has not been called.
 - Khmer wording needs review by a native speaker.
 - The keyword parser understands common phrasings only.
 - Amenities match listing text, so differently worded features can be missed. A move-in date is noted but not matched, because listings have no availability date.
