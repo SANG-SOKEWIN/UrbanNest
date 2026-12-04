@@ -89,8 +89,8 @@ Brief: [docs/phase7-brief.md](docs/phase7-brief.md). Report: [docs/FINAL_AUDIT.m
 - [x] 7D Security and AI review
 - [x] 7E Regression testing
 - [x] 7F Documentation and portfolio notes
-- [x] 7G Live site verified (Vercel logs and settings still to be reviewed)
-- [ ] v1.0.0 release, after approval
+- [x] 7G Live site verified (Vercel build logs and settings still to be reviewed)
+- [x] v1.0.0 released, 2026-12-04
 
 ## Possible future work
 - Safari, Firefox, device and screen reader testing
