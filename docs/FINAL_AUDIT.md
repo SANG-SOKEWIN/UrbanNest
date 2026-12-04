@@ -25,7 +25,7 @@ Missing at baseline: sitemap, robots.txt, canonical addresses, social sharing me
 
 ## Results after the changes
 
-Local production build, same method as the baseline. **Not yet measured on the live site.**
+Local production build, same method as the baseline. Live results are in 7G above.
 
 | Page | Mobile before → after | Desktop before → after | Mobile LCP (s) | Layout shift (mobile) | Mobile page weight (KB) |
 | --- | --- | --- | --- | --- | --- |
@@ -42,6 +42,33 @@ kept. Its live score before the change was 92.
 
 Chat, opened and used in basic mode: Lighthouse accessibility 22 of 22 and best practices 4 of 4
 checks; interaction to next paint 20–30 ms; no layout shift. Live AI latency was not measured.
+
+## 7G: Production verification, 2026-12-04
+
+After merging pull request #10. Live site, same Lighthouse method.
+
+| Page | Mobile before → after | Desktop before → after | Mobile LCP (s) | Layout shift (mobile) |
+| --- | --- | --- | --- | --- |
+| Home | 92 → 96 | 99 → 99 | 3.3 → 2.7 | 0 → 0 |
+| Listings | 84 → 100 | 99 → 99 | 2.2 → 1.7 | 0.30 → 0 |
+| Property detail | 99 → 99 | 100 → 100 | 1.6 → 1.8 | 0 → 0 |
+| CRM demo | 99 → 100 | 100 → 100 | 1.1 → 1.0 | 0 → 0 |
+| Demo analytics | 99 → 99 | 100 → 100 | 1.1 → 1.0 | 0 → 0 |
+
+Accessibility and best practices 100 on all of these. SEO 100, except 63 on the two demo pages
+(deliberate `noindex`).
+
+| Check | Result |
+| --- | --- |
+| Public, demo and sign-in pages, robots, sitemap (22 addresses), preview images | Load; unknown address returns 404 |
+| Security headers and HSTS present; `X-Powered-By` absent | Pass |
+| Canonical address and fictional-demo label on a property page | Pass |
+| Anonymous `/admin` and lead export | Redirected, no data |
+| Retry endpoint (no secret configured) | 404 |
+| `npm run db:verify` on the hosted database | 16 of 16 pass |
+| Console errors on the listings page | None seen |
+
+Not exercised: signing in, saving an enquiry, Telegram, and a new AI request.
 
 ## Issues found and fixed
 
@@ -87,7 +114,6 @@ database migration and no new required variable.
 
 | Priority | Issue |
 | --- | --- |
-| Medium | Phase 7 code is not deployed or verified in production |
 | Medium | Vercel logs and project settings not reviewed |
 | Medium | Public AI chat versus Google's "not for consumer use" and under-18 terms ([concierge.md](concierge.md#concierge-limitations)). The owner was told and chose on 2026-12-04 to keep it public |
 | Medium | Safari, Firefox, physical devices and screen readers untested |
@@ -106,10 +132,9 @@ demonstration it has no known critical or high issue, subject to production veri
 
 ## Remaining steps
 
-1. Approve push, then review and merge the pull request.
-2. 7G: verify the live site, re-run Lighthouse there, review Vercel logs and settings.
-3. Prepare the v1.0.0 release for approval.
-4. Optional: repository topics `nextjs`, `typescript`, `supabase`, `tailwindcss`, `telegram-bot`,
+1. Review Vercel logs and settings (needs the owner's sign-in).
+2. Approve the [v1.0.0 release](RELEASE_NOTES.md).
+3. Optional: repository topics `nextjs`, `typescript`, `supabase`, `tailwindcss`, `telegram-bot`,
    `gemini-api`, `real-estate`, `portfolio-project`.
 
 ## Commits on `feature/production-readiness`
