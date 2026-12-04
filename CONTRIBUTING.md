@@ -28,5 +28,5 @@ list variable names, without values, in `.env.example`.
 
 ## AI assistance
 
-This project is built with Claude Code. Commits that include AI-written changes carry a
+This project is built with an AI coding assistant. Commits that include AI-written changes carry a
 `Co-Authored-By` trailer.
