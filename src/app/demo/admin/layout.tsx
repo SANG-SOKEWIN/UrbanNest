@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminTheme } from "@/components/admin/AdminTheme";
 import { Shell } from "@/components/admin/Shell";
 
-export const metadata: Metadata = { title: { default: "Demo dashboard", template: "%s | UrbanNest Demo" } };
+export const metadata: Metadata = { title: { default: "Demo dashboard", template: "%s | UrbanNest Demo" }, description: "Read-only demonstration dashboard with fictional records.", robots: { index: false } };
 
 export default function DemoLayout({ children }: { children: React.ReactNode }) {
   const banner = (

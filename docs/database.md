@@ -125,7 +125,7 @@ value actually changes.
   cannot be deleted; archive it instead.
 
 `leads`, `viewing_requests` and `notification_logs` are written by the enquiry forms (tester
-submissions only). `agent_profiles` is still unused.
+submissions only). `agent_profiles` holds dashboard staff.
 
 ## Phase 4 changes (`20261204090000_enquiries.sql`)
 
@@ -147,7 +147,7 @@ submissions only). `agent_profiles` is still unused.
 
 - Row Level Security is enabled on all eight tables, on top of explicit table privileges.
 - "Admin" means `app_metadata.role = "admin"` in the user's token. Only the secret key can
-  set it. There is no sign-in page yet.
+  set it. Administrators also need an active profile; sign-in is at `/admin/login`.
 - The website uses the publishable key, on the server only. The secret key bypasses Row Level
   Security; the server uses it only for tester enquiries and their notifications.
 - Visitors cannot insert leads directly. The server calls `submit_enquiry` with the secret key

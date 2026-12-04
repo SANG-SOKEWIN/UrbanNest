@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy notice" };
+export const metadata: Metadata = { title: "Privacy notice", description: "How this fictional demonstration handles enquiries and concierge messages.", alternates: { canonical: "/privacy" } };
 
 const sections = [
   ["This is a demonstration", "UrbanNest Cambodia is a fictional company created for a software portfolio. Please do not enter real personal details."],
