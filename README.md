@@ -99,10 +99,9 @@ are all optional and off by default.
 
 ## How this was built
 
-Built with AI assistance. I wrote the requirements, set up the accounts and secrets, tested the
-product and approved each release; AI wrote the code, tests and documentation from my briefs.
-The earliest commits group work finished before version control was set up. See the
-[workflow](CONTRIBUTING.md).
+UrbanNest was developed through an AI-assisted engineering workflow. I defined the project requirements, configured external services and credentials, tested and validated functionality, and managed release approval. AI-assisted development tools were used to generate code, automated tests, and technical documentation based on my specifications.
+
+The initial commits consolidate development completed before version control was established. For further details, see the [workflow](CONTRIBUTING.md).
 
 ## Images and licence
 
